@@ -163,7 +163,7 @@
 - [x] 产物验证：版本 2.2.1.0、无 PDB/XML、ZIP 根目录仅单文件、启动冒烟通过
 - [x] v2.2.1 UI 调整已并入 v2.3.0 发布
 
-## 11. TXT 查重大文件跳过（开发完成，待发布，2026-12-09）
+## 11. TXT 查重大文件跳过（已发布，2026-12-09）
 
 - [x] 新增独立原型 `doc/prototype/txt-dedup-size-limit-prototype.html`，未修改正式 `src/ui/index.html`
 - [x] 交互按可选“最大文件大小”设计：留空不限；支持 KB / MB / GB 和 100KB / 1MB / 10MB / 100MB 快捷档位
@@ -178,4 +178,4 @@
 - [x] 生成独立自包含测试版：`src/bin/TestPublish-v2.3.0/文件整理助手.exe`（2.3.0.0，启动冒烟通过，未覆盖 publish）
 - [ ] 用户使用真实 9 万文件目录测试最大文件大小查重
 - [x] 打包 v2.3.0 自包含单文件与 ZIP：`publish/文件整理助手.exe`、`publish/TooManyFileHelper-v2.3.0-win-x64.zip`
-- [ ] 上传 v2.3.0 GitHub Release（等待用户确认）
+- [x] 上传 v2.3.0 GitHub Release，仅保留 ZIP 附件：https://github.com/hshyq/TooManyFileHelper/releases/tag/v2.3.0
