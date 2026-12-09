@@ -16,6 +16,7 @@ public sealed class DuplicateScanner
     /// <param name="rootPath">扫描根目录。</param>
     /// <param name="includeHidden">是否包含隐藏文件和隐藏目录。</param>
     /// <param name="ignoreEmpty">是否忽略 0 字节 TXT 文件。</param>
+    /// <param name="maxFileSizeBytes">允许参与查重的最大文件字节数；null 表示不限。</param>
     /// <param name="maxGroups">最多返回的重复组数，达到上限后停止继续哈希。</param>
     /// <param name="progress">查重进度。</param>
     /// <param name="cancellationToken">取消令牌。</param>
@@ -24,6 +25,7 @@ public sealed class DuplicateScanner
         string rootPath,
         bool includeHidden,
         bool ignoreEmpty,
+        long? maxFileSizeBytes,
         int maxGroups,
         IProgress<DuplicateScanProgress> progress,
         CancellationToken cancellationToken)
@@ -32,6 +34,10 @@ public sealed class DuplicateScanner
         {
             throw new ArgumentOutOfRangeException(nameof(maxGroups), "重复组数量上限必须是正整数。");
         }
+        if (maxFileSizeBytes is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxFileSizeBytes), "最大文件大小必须大于 0。");
+        }
 
         var stopwatch = Stopwatch.StartNew();
         var skippedItems = new List<DuplicateSkippedItem>();
@@ -39,6 +45,7 @@ public sealed class DuplicateScanner
             rootPath,
             includeHidden,
             ignoreEmpty,
+            maxFileSizeBytes,
             skippedItems,
             progress,
             cancellationToken);
@@ -78,7 +85,8 @@ public sealed class DuplicateScanner
                 0,
                 maxGroups,
                 false,
-                stopwatch.ElapsedMilliseconds);
+                stopwatch.ElapsedMilliseconds,
+                maxFileSizeBytes);
         }
 
         progress.Report(new DuplicateScanProgress(
@@ -212,7 +220,8 @@ public sealed class DuplicateScanner
             processedCandidateCount,
             maxGroups,
             reachedGroupLimit,
-            stopwatch.ElapsedMilliseconds);
+            stopwatch.ElapsedMilliseconds,
+            maxFileSizeBytes);
     }
 
     /// <summary>
@@ -222,6 +231,7 @@ public sealed class DuplicateScanner
         string rootPath,
         bool includeHidden,
         bool ignoreEmpty,
+        long? maxFileSizeBytes,
         List<DuplicateSkippedItem> skippedItems,
         IProgress<DuplicateScanProgress> progress,
         CancellationToken cancellationToken)
@@ -274,7 +284,9 @@ public sealed class DuplicateScanner
                     try
                     {
                         var fileInfo = new FileInfo(filePath);
-                        if (!fileInfo.Exists || (ignoreEmpty && fileInfo.Length == 0))
+                        if (!fileInfo.Exists
+                            || (ignoreEmpty && fileInfo.Length == 0)
+                            || (maxFileSizeBytes.HasValue && fileInfo.Length > maxFileSizeBytes.Value))
                         {
                             continue;
                         }

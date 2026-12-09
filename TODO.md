@@ -153,3 +153,29 @@
 - [x] 创建本地 v2.2.0 发布提交与标签
 - [x] 推送 `main` 和 `v2.2.0` 标签到 GitHub
 - [x] 上传 v2.2.0 GitHub Release，仅保留 ZIP 附件：https://github.com/hshyq/TooManyFileHelper/releases/tag/v2.2.0
+
+## 10. v2.2.0 后 UI 微调（本地打包完成，待发布，2026-11-30）
+
+- [x] 查重结果“勾选当前页副本”从顶部工具栏移至底部常驻操作栏，并放在“清理选中项”左侧
+- [x] 浏览器验证：顶部工具栏不再包含该按钮，底部顺序正确，点击可勾选当前页并启用清理
+- [x] 版本升至 v2.2.1，重新生成自包含单文件：`publish/文件整理助手.exe`
+- [x] 生成 v2.2.1 ZIP：`publish/TooManyFileHelper-v2.2.1-win-x64.zip`
+- [x] 产物验证：版本 2.2.1.0、无 PDB/XML、ZIP 根目录仅单文件、启动冒烟通过
+- [x] v2.2.1 UI 调整已并入 v2.3.0 发布
+
+## 11. TXT 查重大文件跳过（开发完成，待发布，2026-12-09）
+
+- [x] 新增独立原型 `doc/prototype/txt-dedup-size-limit-prototype.html`，未修改正式 `src/ui/index.html`
+- [x] 交互按可选“最大文件大小”设计：留空不限；支持 KB / MB / GB 和 100KB / 1MB / 10MB / 100MB 快捷档位
+- [x] 配置区实时说明本轮范围，并校验空值、非数字、0 和超范围输入
+- [x] 查重进度和查重结果页显示本轮大小上限；无结果时可提示调整上限后重新查重
+- [x] 浏览器验证：≤1MB 条件下进度/结果范围正确、快捷档位生效、非法输入提示、恢复不限正常
+- [x] 按用户反馈将“最大文件大小”改为与“目标文件夹”相同的左对齐字段标签，并移除“可选”文字
+- [x] 用户确认“最大文件大小”口径及交互
+- [x] 接入 `DuplicateScanner` / `DuplicateBridgeService`：枚举阶段过滤，null 不限，边界为 ≤
+- [x] 正式 UI 接入大小输入、KB/MB/GB、快捷档位、进度/结果范围提示和非法输入校验
+- [x] `DuplicateScannerSmoke` 覆盖 100 字节边界、200 字节超大跳过、留空不限和桥接回传
+- [x] 生成独立自包含测试版：`src/bin/TestPublish-v2.3.0/文件整理助手.exe`（2.3.0.0，启动冒烟通过，未覆盖 publish）
+- [ ] 用户使用真实 9 万文件目录测试最大文件大小查重
+- [x] 打包 v2.3.0 自包含单文件与 ZIP：`publish/文件整理助手.exe`、`publish/TooManyFileHelper-v2.3.0-win-x64.zip`
+- [ ] 上传 v2.3.0 GitHub Release（等待用户确认）

@@ -28,7 +28,7 @@
 - **批量移动**：跨文件夹勾选 → 选择目标文件夹 → 预览「源 → 目标」→ 冲突策略（跳过/覆盖/自动重命名，默认跳过）→ 结果汇总。
 - **批量改名**：按钮下拉选择简单改名 / 自定义规则重组 / 全部规则；简单模式即时加载，自定义规则按需分批分析；支持前30/50/100选择、模板分页和100条/页预览。
 - **批量删除**：待删清单二次确认 → 移入回收站（可还原）；只读/占用项跳过并汇总。
-- **TXT 内容查重**：递归扫描 `.txt` / `.TXT`，按大小预筛后计算 SHA-256；文件名和所在目录不参与判断。结果按重复组每页 20/50/100 组分页，支持全局搜索、跨页选择、每组保留一份、失败明细穿透和回收站清理；底部常驻清理按钮在长列表滚动时始终可用。
+- **TXT 内容查重**：递归扫描 `.txt` / `.TXT`，按大小预筛后计算 SHA-256；文件名和所在目录不参与判断。可选“最大文件大小”跳过已处理的大文件，留空不限；结果按重复组每页 20/50/100 组分页，支持全局搜索、跨页选择、每组保留一份、失败明细穿透和回收站清理；底部常驻栏提供“勾选当前页副本”和“清理选中项”。
 - **可选导出 xlsx**：默认勾选「导出 xlsx」，取消则不生成 Excel；默认文件名 `文件名导出_{yyyyMMdd_HHmmss}.xlsx`（秒级时间戳 + 刷新按钮，同秒自动追加随机后缀）。
 - **实时进度**：收集阶段点动画 + Marquee 进度条，读取阶段百分比 + 当前文件 + 文件计数；进度消息 100ms 节流。
 - **长路径支持**：支持超过 260 字符的深层路径。
@@ -37,7 +37,7 @@
 
 ```
  ┌──────────────────────────────────────────────────────────────┐
- │  (Logo) 文件整理助手 v2.2.0 [扫描配置][扫描结果][TXT查重][查重结果] │
+ │  (Logo) 文件整理助手 v2.3.0 [扫描配置][扫描结果][TXT查重][查重结果] │
  ├──────────────────────────────────────────────────────────────┤
  │  扫描配置（标签 1）                                           │
  │  目标文件夹: [____________] [浏览文件夹]   ☐ 包含隐藏文件      │
@@ -94,7 +94,7 @@ dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contai
   -o ./publish
 ```
 
-产物为 `publish/文件整理助手.exe`，版本 v2.2.0；Release 附件为 `publish/TooManyFileHelper-v2.2.0-win-x64.zip`。可在任意 Windows 10/11 x64 机器上双击运行，无需预装运行时（WebView2 运行时 Win11 自带、Win10 基本随 Edge 安装）。发布产物通过 GitHub Releases 分发，不提交到仓库。
+产物为 `publish/文件整理助手.exe`，版本 v2.3.0；ZIP 文件为 `publish/TooManyFileHelper-v2.3.0-win-x64.zip`。可在任意 Windows 10/11 x64 机器上双击运行，无需预装运行时（WebView2 运行时 Win11 自带、Win10 基本随 Edge 安装）。发布产物通过 GitHub Releases 分发，不提交到仓库。
 
 ### 项目结构
 
@@ -147,7 +147,7 @@ dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contai
 
 ### About
 
-**TooManyFileHelper** is a portable, single-file Windows tool for Windows 10/11 x64. Pick a target folder and it recursively scans every file (including files in all subfolders), then shows the inventory in a local HTML interface. You can search and filter by **name / extension / folder path / size**, sort columns, and select multiple files (across folders) to **move, rename, or delete (to Recycle Bin)** in batch. v2.1 adds **TXT content deduplication**; v2.2 adds **safe empty-folder-tree cleanup**, **batch archive extraction**, and a persistent duplicate-result cleanup action. Optionally export a `.xlsx` inventory with **file name, extension, full path, and file size**.
+**TooManyFileHelper** is a portable, single-file Windows tool for Windows 10/11 x64. Pick a target folder and it recursively scans every file (including files in all subfolders), then shows the inventory in a local HTML interface. You can search and filter by **name / extension / folder path / size**, sort columns, and select multiple files (across folders) to **move, rename, or delete (to Recycle Bin)** in batch. v2.1 adds **TXT content deduplication**; v2.2 adds **safe empty-folder-tree cleanup**, **batch archive extraction**, and persistent duplicate-result selection/cleanup actions. Optionally export a `.xlsx` inventory with **file name, extension, full path, and file size**.
 
 It is handy for archiving, asset inventory, or quickly capturing a directory structure — no command-line knowledge required.
 
@@ -166,7 +166,7 @@ It is handy for archiving, asset inventory, or quickly capturing a directory str
 - **Batch move**: pick a target folder → preview source→target → conflict policy (skip/overwrite/auto-rename, skip by default) → summary.
 - **Batch rename**: prefix / suffix / find-replace / sequence number, combinable; preview before applying; conflicts are skipped and reported.
 - **Batch delete**: confirm the list → move to Recycle Bin (restorable); read-only or locked files are skipped and reported.
-- **TXT content deduplication**: find `.txt` / `.TXT` files with identical bytes regardless of name or folder; results are paginated by duplicate group (20/50/100 per page), with cross-page selection, one retained file per group, failure drill-down, and Recycle Bin cleanup. The cleanup action remains visible in a sticky bottom bar.
+- **TXT content deduplication**: find `.txt` / `.TXT` files with identical bytes regardless of name or folder. An optional maximum file size skips larger, already-processed files; leave it blank for no limit. Results are paginated by duplicate group (20/50/100 per page), with cross-page selection, one retained file per group, failure drill-down, and Recycle Bin cleanup. A sticky bottom bar keeps “select current-page copies” to the left of “clean selected” visible while scrolling.
 - **Optional xlsx export** (checked by default; uncheck to skip Excel). Default file name `文件名导出_{yyyyMMdd_HHmmss}.xlsx` (second-precision timestamp + refresh button; a random suffix is appended if generated in the same second).
 - **Live progress** with throttled updates (100ms) and a locked results tab during scanning.
 - **Long path support** beyond 260 characters.
@@ -177,7 +177,7 @@ The interface is in Chinese; the window has four tabs. The scan and result tabs 
 
 ```
  ┌──────────────────────────────────────────────────────────────┐
- │  (Logo) 文件整理助手 v2.2.0 [扫描配置][扫描结果][TXT查重][查重结果] │
+ │  (Logo) 文件整理助手 v2.3.0 [扫描配置][扫描结果][TXT查重][查重结果] │
  ├──────────────────────────────────────────────────────────────┤
  │  扫描配置（标签 1）                                           │
  │  目标文件夹: [____________] [浏览文件夹]   ☐ 包含隐藏文件      │
@@ -239,7 +239,7 @@ dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contai
   -o ./publish
 ```
 
-The output is `publish/文件整理助手.exe` for v2.2.0, with the release archive `publish/TooManyFileHelper-v2.2.0-win-x64.zip`. It runs on any Windows 10/11 x64 machine without installing a .NET runtime (WebView2 Runtime is built into Windows 11 and usually present on Windows 10). Release binaries are distributed via GitHub Releases and are not committed to the repository.
+The output is `publish/文件整理助手.exe` for v2.3.0, with the ZIP archive `publish/TooManyFileHelper-v2.3.0-win-x64.zip`. It runs on any Windows 10/11 x64 machine without installing a .NET runtime (WebView2 Runtime is built into Windows 11 and usually present on Windows 10). Release binaries are distributed via GitHub Releases and are not committed to the repository.
 
 ### Repository Layout
 

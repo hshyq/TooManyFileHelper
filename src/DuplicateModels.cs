@@ -77,6 +77,7 @@ public sealed record DuplicateScanProgress(
 /// <param name="FileCount">发现的 TXT 文件总数。</param>
 /// <param name="CandidateCount">按大小预筛后参与哈希的文件数。</param>
 /// <param name="ElapsedMs">耗时毫秒数。</param>
+/// <param name="MaxFileSizeBytes">本次查重允许的最大文件字节数；null 表示不限。</param>
 public sealed record DuplicateScanResult(
     List<DuplicateGroup> Groups,
     List<DuplicateSkippedItem> SkippedItems,
@@ -85,7 +86,8 @@ public sealed record DuplicateScanResult(
     int ProcessedCandidateCount,
     int GroupLimit,
     bool ReachedGroupLimit,
-    long ElapsedMs);
+    long ElapsedMs,
+    long? MaxFileSizeBytes = null);
 
 /// <summary>
 /// 用户在当前查重结果中跳过的一组重复文件，用于导出。

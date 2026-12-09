@@ -29,7 +29,7 @@ public sealed class DuplicateBridgeService
     /// <summary>
     /// 启动 TXT 精确查重。
     /// </summary>
-    /// <param name="payload">前端参数：folder、includeHidden、ignoreEmpty。</param>
+    /// <param name="payload">前端参数：folder、includeHidden、ignoreEmpty、maxFileSizeBytes、maxGroups。</param>
     public async Task StartAsync(JsonElement payload)
     {
         if (_scanCancellation is not null)
@@ -41,6 +41,7 @@ public sealed class DuplicateBridgeService
         string folder = GetString(payload, "folder") ?? "";
         bool includeHidden = GetBool(payload, "includeHidden");
         bool ignoreEmpty = GetBool(payload, "ignoreEmpty");
+        long? maxFileSizeBytes = GetNullableLong(payload, "maxFileSizeBytes");
         int maxGroups = GetInt(payload, "maxGroups", 200);
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
         {
@@ -50,6 +51,11 @@ public sealed class DuplicateBridgeService
         if (maxGroups <= 0)
         {
             Send("duplicate.scan.error", new { message = "最多重复组数必须是正整数。" });
+            return;
+        }
+        if (maxFileSizeBytes is <= 0)
+        {
+            Send("duplicate.scan.error", new { message = "最大文件大小必须大于 0。" });
             return;
         }
 
@@ -65,6 +71,7 @@ public sealed class DuplicateBridgeService
                     folder,
                     includeHidden,
                     ignoreEmpty,
+                    maxFileSizeBytes,
                     maxGroups,
                     progress,
                     cancellation.Token),
@@ -102,6 +109,7 @@ public sealed class DuplicateBridgeService
                 processedCandidateCount = result.ProcessedCandidateCount,
                 groupLimit = result.GroupLimit,
                 reachedGroupLimit = result.ReachedGroupLimit,
+                maxFileSizeBytes = result.MaxFileSizeBytes,
                 elapsedMs = result.ElapsedMs
             });
         }
@@ -396,6 +404,16 @@ public sealed class DuplicateBridgeService
             && property.TryGetInt64(out long value)
             ? value
             : 0;
+    }
+
+    private static long? GetNullableLong(JsonElement element, string name)
+    {
+        return element.ValueKind == JsonValueKind.Object
+            && element.TryGetProperty(name, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            && property.TryGetInt64(out long value)
+            ? value
+            : null;
     }
 
     private static List<DuplicateSkippedGroup> ParseSkippedGroups(JsonElement payload)

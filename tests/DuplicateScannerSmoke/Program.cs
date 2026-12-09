@@ -27,6 +27,7 @@ try
         root,
         includeHidden: false,
         ignoreEmpty: true,
+        maxFileSizeBytes: null,
         maxGroups: int.MaxValue,
         progress,
         CancellationToken.None);
@@ -41,6 +42,7 @@ try
         root,
         includeHidden: false,
         ignoreEmpty: true,
+        maxFileSizeBytes: null,
         maxGroups: 1,
         progress,
         CancellationToken.None);
@@ -85,6 +87,7 @@ try
         root,
         includeHidden: false,
         ignoreEmpty: false,
+        maxFileSizeBytes: null,
         maxGroups: int.MaxValue,
         progress,
         CancellationToken.None);
@@ -94,6 +97,39 @@ try
         "空文件应形成单独重复组");
     Assert(progressItems.Any(item => item.Phase == DuplicateScanPhase.Done && item.Percent == 100),
         "应报告 100% 完成进度");
+
+    string sizeRoot = Path.Combine(root, "大小上限测试");
+    Directory.CreateDirectory(sizeRoot);
+    string smallContent = new('S', 100);
+    string largeContent = new('L', 200);
+    File.WriteAllText(Path.Combine(sizeRoot, "小文件A.txt"), smallContent);
+    File.WriteAllText(Path.Combine(sizeRoot, "小文件B.txt"), smallContent);
+    File.WriteAllText(Path.Combine(sizeRoot, "大文件A.txt"), largeContent);
+    File.WriteAllText(Path.Combine(sizeRoot, "大文件B.txt"), largeContent);
+
+    var sizeLimited = await scanner.ScanAsync(
+        sizeRoot,
+        includeHidden: false,
+        ignoreEmpty: true,
+        maxFileSizeBytes: 100,
+        maxGroups: int.MaxValue,
+        progress,
+        CancellationToken.None);
+    Assert(sizeLimited.MaxFileSizeBytes == 100, "结果应记录本次最大文件大小");
+    Assert(sizeLimited.FileCount == 2, "大小上限应只枚举不超过 100 字节的 2 个 TXT 文件");
+    Assert(sizeLimited.Groups.Count == 1 && sizeLimited.Groups[0].Files.All(file => file.Size == 100),
+        "恰好等于上限的小文件应参与查重，超过上限的大文件应跳过");
+
+    var sizeUnlimited = await scanner.ScanAsync(
+        sizeRoot,
+        includeHidden: false,
+        ignoreEmpty: true,
+        maxFileSizeBytes: null,
+        maxGroups: int.MaxValue,
+        progress,
+        CancellationToken.None);
+    Assert(sizeUnlimited.FileCount == 4 && sizeUnlimited.Groups.Count == 2,
+        "留空大小上限时应对全部 4 个文件查重");
 
     var messages = new List<(string Type, JsonElement Payload)>();
     var bridge = new DuplicateBridgeService((type, payload) =>
@@ -105,11 +141,13 @@ try
         folder = root,
         includeHidden = false,
         ignoreEmpty = true,
+        maxFileSizeBytes = 1024,
         maxGroups = 200
     });
     await bridge.StartAsync(startPayload);
-    Assert(messages.Any(message => message.Type == "duplicate.scan.done"),
-        "桥接服务应回传 duplicate.scan.done");
+    var scanDone = messages.Last(message => message.Type == "duplicate.scan.done");
+    Assert(scanDone.Payload.GetProperty("maxFileSizeBytes").GetInt64() == 1024,
+        "桥接服务应在完成消息中回传最大文件大小");
 
     string protectedFile = Path.Combine(root, "手机", "记录A.txt");
     var deletePayload = JsonSerializer.SerializeToElement(new

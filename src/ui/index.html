@@ -250,6 +250,22 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
 /* ===== TXT 查重 ===== */
 .dup-card-intro{padding:8px 20px;background:var(--primary-bg);border-bottom:1px solid var(--primary-line);color:#1e40af;font-size:12.5px}
 .dup-checks{display:flex;gap:20px;flex-wrap:wrap;margin-left:106px}
+.dup-size-field{align-items:flex-start;margin-top:14px}
+.dup-size-field>.lbl{padding-top:8px}
+.dup-size-limit{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+.dup-size-limit-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dup-size-limit-input{width:112px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;color:var(--text);outline:none;font-size:13.5px}
+.dup-size-limit-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.dup-size-unit{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;color:#475569;font-size:13px}
+.dup-size-presets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+.dup-size-presets-label{font-size:11.5px;color:var(--muted);margin-right:2px}
+.dup-size-chip{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#475569;font-size:12px}
+.dup-size-chip:hover{border-color:var(--primary-line);color:var(--primary)}
+.dup-size-chip.active{border-color:var(--primary);background:var(--primary-bg);color:var(--primary);font-weight:600}
+.dup-size-limit-summary{margin-top:8px;font-size:12px;color:var(--muted)}
+.dup-size-limit-summary b{color:var(--primary)}
+.dup-size-limit-summary.invalid{color:var(--danger)}
+.dup-size-limit-summary.invalid b{color:var(--danger)}
 .dup-format-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dup-format{position:relative;display:block;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer}
 .dup-format.selected{border-color:var(--primary);background:var(--primary-bg);box-shadow:0 0 0 1px var(--primary)}
@@ -276,6 +292,8 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
 .dup-metric-link:disabled{cursor:default;opacity:.72}.dup-metric-link .more{position:absolute;right:16px;bottom:15px;color:var(--primary);font-size:11.5px;font-weight:600}
 .dup-metric-link:disabled .more{color:var(--muted)}
 .dup-safe{display:flex;align-items:center;gap:8px;padding:9px 20px;background:var(--ok-bg);border-bottom:1px solid var(--ok-line);color:#166534;font-size:12.5px}
+.dup-safe-text{min-width:0}
+.dup-scope-chip{margin-left:auto;flex:none;padding:3px 9px;border:1px solid #86efac;border-radius:999px;background:#fff;color:#166534;font-size:11.5px;font-weight:600}
 .dup-group{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
 .dup-group-hd{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#f8fafc;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
 .dup-chev{width:20px;color:#64748b;transition:transform .15s}.dup-group.collapsed .dup-chev{transform:rotate(-90deg)}
@@ -301,7 +319,9 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
 .dup-page-size{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;color:#475569}
 .dup-actionbar{position:sticky;bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.96);box-shadow:0 10px 30px rgba(15,23,42,.12);backdrop-filter:blur(8px)}
 .dup-actionbar .summary{font-size:13px;color:#475569}.dup-actionbar b{color:var(--text)}
-.dup-actionbar .dup-delete-cta{height:38px;padding:0 20px}
+.dup-actionbar .dup-recommend-cta,
+.dup-actionbar .dup-delete-cta{height:38px}
+.dup-actionbar .dup-delete-cta{padding:0 20px}
 .dup-empty{display:none;padding:60px 20px;text-align:center;color:#94a3b8}.dup-empty .big{font-size:34px;margin-bottom:8px}
 .dup-skip-summary{padding:10px 12px;border:1px solid #fde68a;background:#fffbeb;color:#854d0e;border-radius:9px;font-size:12.5px;margin-bottom:12px}
 .dup-skip-list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
@@ -412,7 +432,7 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
   <rect width="100" height="100" rx="22" fill="url(#logoGrad)"/>
   <g transform="translate(11.6 10.5)"><path d="M57.0994 3.6C57.0994 1.615 55.4834 0 53.4994 0C51.5154 0 49.8994 1.615 49.8994 3.6C49.8994 5.585 51.5154 7.2 53.4994 7.2C55.4834 7.2 57.0994 5.585 57.0994 3.6ZM51.8994 3.6C51.8994 4.482 52.6174 5.2 53.4994 5.2C54.3814 5.2 55.0994 4.482 55.0994 3.6C55.0994 2.718 54.3814 2 53.4994 2C52.6174 2 51.8994 2.718 51.8994 3.6ZM37.4994 8.2C43.0224 8.2 47.4994 12.677 47.4994 18.2C47.4994 23.723 43.0224 28.2 37.4994 28.2C31.9764 28.2 27.4994 23.723 27.4994 18.2C27.4994 12.677 31.9764 8.2 37.4994 8.2ZM35.2894 21.81L32.5894 19.11C32.1984 18.72 32.1984 18.08 32.5894 17.69C32.9804 17.3 33.6194 17.3 34.0094 17.69L35.9994 19.69L40.9894 14.69C41.3804 14.3 42.0194 14.3 42.4094 14.69C42.8004 15.081 42.8004 15.72 42.4094 16.11L36.7094 21.81C36.3184 22.201 35.6794 22.201 35.2894 21.81ZM18.6282 21.5358C19.0842 21.9528 19.1582 22.4528 19.1582 22.7958C19.1582 23.3048 18.9362 23.8128 18.5582 24.2258C18.1842 24.6328 18.2212 25.2628 18.6282 25.6358C18.8202 25.8118 19.0572 25.8958 19.2982 25.8958C19.5692 25.8958 19.8422 25.7908 20.0382 25.5758C20.7472 24.8028 21.1422 23.8238 21.1582 22.8258C21.1762 21.7598 20.7622 20.7838 19.9782 20.0658C18.3832 18.6058 15.9662 18.6168 14.4882 20.0958C14.0972 20.4868 14.0972 21.1148 14.4882 21.5058C14.8792 21.8968 15.5182 21.8958 15.9082 21.5058C16.6292 20.7868 17.8252 20.7998 18.6282 21.5358ZM53.5095 30.7094C53.0645 30.3834 52.9635 29.7544 53.2895 29.3094L56.2895 25.2094C56.6135 24.7644 57.2415 24.6634 57.6895 24.9894C58.1345 25.3154 58.2355 25.9444 57.9095 26.3894L54.9095 30.4894C54.7135 30.7574 54.4085 30.8994 54.0995 30.8994C53.8945 30.8994 53.6885 30.8394 53.5095 30.7094ZM66.5303 37.229C66.5693 37.272 66.6083 37.309 66.6403 37.359L76.6403 52.959C76.8373 53.268 76.8563 53.659 76.6803 53.979C76.5053 54.301 76.1653 54.499 75.8003 54.499L66.8003 54.499L66.8003 77.899C66.8003 78.452 66.3533 78.899 65.8003 78.899L11.0003 78.899C10.4483 78.899 10.0003 78.452 10.0003 77.899L10.0003 54.499L1.00034 54.499C0.634336 54.499 0.295336 54.3 0.120336 53.979C-0.0546643 53.658 -0.0366643 53.268 0.160336 52.959L10.1603 37.359C10.1923 37.308 10.2303 37.272 10.2703 37.229C10.2823 37.216 10.2873 37.191 10.3003 37.179C10.3813 37.1 10.4783 37.046 10.5803 36.999C10.6033 36.988 10.6263 36.969 10.6503 36.969C10.7603 36.928 10.8793 36.899 11.0003 36.899L65.8003 36.899C65.9213 36.899 66.0403 36.928 66.1503 36.969C66.1753 36.969 66.1963 36.988 66.2203 36.999C66.3213 37.046 66.4193 37.1 66.5003 37.179C66.5133 37.192 66.5183 37.216 66.5303 37.229ZM21.8503 52.499L2.83034 52.499L11.5503 38.899L30.5703 38.899L21.8503 52.499ZM65.2503 38.899L73.9703 52.499L42.9503 52.499L34.2303 38.899L65.2503 38.899ZM12.0003 76.519L12.0003 54.499L22.4003 54.499C22.7413 54.499 23.0563 54.325 23.2403 54.039L31.4003 41.309L31.4003 67.279L12.0003 76.519ZM42.4003 54.499L64.8003 54.499L64.8003 76.899L33.4003 76.899L33.4003 41.309L41.5603 54.039C41.7443 54.325 42.0593 54.499 42.4003 54.499ZM61.7994 73.9L52.0994 73.9L52.0994 69.6L61.7994 69.6L61.7994 73.9Z" fill-rule="evenodd" fill="#ffffff"/></g>
 </svg></div>
-      <div class="title">文件整理助手<span class="ver">v2.2.0</span></div>
+      <div class="title">文件整理助手<span class="ver">v2.3.0</span></div>
     </div>
     <nav class="tabs">
       <button class="tab active" data-tab="scan">扫描配置</button>
@@ -591,6 +611,29 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
           <label class="check"><input type="checkbox" id="dupChkHidden">包含隐藏文件</label>
           <label class="check"><input type="checkbox" id="dupChkEmpty" checked>忽略 0 字节文件</label>
         </div>
+        <div class="field dup-size-field">
+          <span class="lbl">最大文件大小</span>
+          <div class="dup-size-limit">
+            <div class="dup-size-limit-controls">
+              <input class="dup-size-limit-input" id="dupMaxFileSize" type="text" inputmode="decimal" placeholder="不限">
+              <select class="dup-size-unit" id="dupMaxFileSizeUnit" title="文件大小单位">
+                <option value="KB">KB</option>
+                <option value="MB" selected>MB</option>
+                <option value="GB">GB</option>
+              </select>
+              <button class="btn" id="btnDupMaxSizeClear" type="button">设为不限</button>
+            </div>
+            <div class="dup-size-presets" id="dupSizePresets">
+              <span class="dup-size-presets-label">快速选择</span>
+              <button class="dup-size-chip active" type="button" data-size-value="" data-size-unit="MB">不限</button>
+              <button class="dup-size-chip" type="button" data-size-value="100" data-size-unit="KB">≤ 100 KB</button>
+              <button class="dup-size-chip" type="button" data-size-value="1" data-size-unit="MB">≤ 1 MB</button>
+              <button class="dup-size-chip" type="button" data-size-value="10" data-size-unit="MB">≤ 10 MB</button>
+              <button class="dup-size-chip" type="button" data-size-value="100" data-size-unit="MB">≤ 100 MB</button>
+            </div>
+            <div class="dup-size-limit-summary" id="dupSizeLimitSummary">当前：不限文件大小，扫描全部 TXT 文件</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -682,11 +725,13 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
           <input class="textbox" id="dupTxtSearch" placeholder="搜索重复组中的文件名或路径">
         </div>
         <button class="btn" id="btnDupExpand">全部收起</button>
-        <button class="btn" id="btnDupRecommend">勾选当前页副本</button>
         <button class="btn" id="btnDupClearSelection">清空选择</button>
         <button class="btn" id="btnDupExportSkipped" disabled>导出已跳过 (0)</button>
       </div>
-      <div class="dup-safe">&#128737; 安全规则：每个重复组至少保留 1 份；删除只移入回收站，不永久删除。</div>
+      <div class="dup-safe">
+        <span class="dup-safe-text">&#128737; 安全规则：每个重复组至少保留 1 份；删除只移入回收站，不永久删除。</span>
+        <span class="dup-scope-chip" id="dupScopeChip">本轮：不限文件大小</span>
+      </div>
     </div>
 
     <div class="card" style="margin-top:0">
@@ -710,13 +755,14 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
     <div id="dupGroupList"></div>
     <div class="dup-empty" id="dupEmptyState">
       <div class="big">&#128269;</div>
-      <div>没有找到符合条件的重复文件</div>
+      <div id="dupEmptyText">没有找到符合条件的重复文件</div>
     </div>
 
     <div class="dup-actionbar">
       <div class="summary">已选择 <b id="dupSelCount">0</b> 个文件，预计回收 <b id="dupSelSpace">0 KB</b></div>
       <div class="spacer"></div>
       <span class="small muted">当前筛选共 <b id="dupFtGroups">0</b> 组 · <b id="dupFtFiles">0</b> 个可清理副本</span>
+      <button class="btn dup-recommend-cta" id="btnDupRecommend" type="button">勾选当前页副本</button>
       <button class="btn danger-solid dup-delete-cta" id="btnDupDelete" type="button" disabled>清理选中项</button>
     </div>
   </section>
@@ -966,8 +1012,8 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
 <script>
 'use strict';
 /* ================= 运行模式与通信层 ================= */
-console.log('[文件整理助手] UI 版本 2026-11-28-02');
-document.documentElement.setAttribute('data-ui-version', '2026-11-28-02');
+console.log('[文件整理助手] UI 版本 2026-12-09-01');
+document.documentElement.setAttribute('data-ui-version', '2026-12-09-01');
 var isWebView = !!(window.chrome && window.chrome.webview);
 var demoMode = !isWebView;
 var lastExportPath = '';
@@ -3111,8 +3157,12 @@ var dupSearchText = '';
 var dupScanning = false;
 var dupGroupLimit = 200;
 var dupReachedGroupLimit = false;
+var dupMaxFileSizeBytes = null;
+var dupActiveMaxFileSizeBytes = null;
+var dupActiveMaxFileSizeLabel = '不限';
 var dupDemoStartTimer = null;
 var dupDemoProgressTimer = null;
+var DUP_SIZE_UNITS = { KB:1024, MB:1024*1024, GB:1024*1024*1024 };
 
 function dupFormatSize(bytes){
   if (bytes < 1024) return Math.max(0, Number(bytes) || 0).toLocaleString() + ' B';
@@ -3130,6 +3180,73 @@ function dupFormatTime(value){
   return date.toLocaleString('zh-CN', {
     year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false
   });
+}
+
+function dupSizeLimitLabel(value, unit){
+  return '≤ ' + value + ' ' + unit;
+}
+
+function dupReadMaxFileSize(){
+  var raw = $('dupMaxFileSize').value.trim();
+  var unit = $('dupMaxFileSizeUnit').value;
+  var summary = $('dupSizeLimitSummary');
+  summary.classList.remove('invalid');
+  if (!raw){
+    return { ok:true, bytes:null, label:'不限' };
+  }
+  if (!/^\d+(\.\d+)?$/.test(raw)){
+    summary.classList.add('invalid');
+    summary.innerHTML = '<b>请输入大于 0 的数字</b>，或留空表示不限';
+    return { ok:false };
+  }
+  var value = Number(raw);
+  var factor = DUP_SIZE_UNITS[unit] || DUP_SIZE_UNITS.MB;
+  var bytes = Math.round(value * factor);
+  if (!Number.isFinite(value) || value <= 0 || !Number.isSafeInteger(bytes)){
+    summary.classList.add('invalid');
+    summary.innerHTML = '<b>文件大小上限无效</b>，请调整数值或单位';
+    return { ok:false };
+  }
+  return { ok:true, bytes:bytes, label:dupSizeLimitLabel(raw, unit) };
+}
+
+function dupUpdateSizeLimitUI(){
+  var parsed = dupReadMaxFileSize();
+  var summary = $('dupSizeLimitSummary');
+  if (!parsed.ok) return;
+  dupMaxFileSizeBytes = parsed.bytes;
+  if (parsed.bytes === null){
+    summary.innerHTML = '当前：<b>不限文件大小</b>，扫描全部 TXT 文件';
+  } else {
+    summary.innerHTML = '当前：只查 <b>' + escapeHtml(parsed.label) + '</b> 的 TXT 文件，超过上限的文件将跳过';
+  }
+  var currentValue = $('dupMaxFileSize').value.trim();
+  var currentUnit = $('dupMaxFileSizeUnit').value;
+  document.querySelectorAll('#dupSizePresets [data-size-value]').forEach(function(chip){
+    var match = chip.dataset.sizeValue === ''
+      ? currentValue === ''
+      : chip.dataset.sizeValue === currentValue && chip.dataset.sizeUnit === currentUnit;
+    chip.classList.toggle('active', match);
+  });
+}
+
+function dupSetSizePreset(value, unit){
+  $('dupMaxFileSize').value = value;
+  $('dupMaxFileSizeUnit').value = unit;
+  dupUpdateSizeLimitUI();
+}
+
+function dupApplyActiveScope(bytes, label){
+  dupActiveMaxFileSizeBytes = bytes;
+  dupActiveMaxFileSizeLabel = label || '不限';
+  $('dupScopeChip').textContent = bytes === null
+    ? '本轮：不限文件大小'
+    : '本轮：只查 ' + dupActiveMaxFileSizeLabel;
+  if (!dupGroups.length){
+    $('dupEmptyText').textContent = bytes === null
+      ? '没有找到符合条件的重复文件'
+      : '本轮只查 ' + dupActiveMaxFileSizeLabel + ' 的 TXT 文件；可调整文件大小上限后重新查重';
+  }
 }
 
 function dupReadMaxGroups(){
@@ -3163,6 +3280,12 @@ function dupSetBusy(busy){
   $('dupChkHidden').disabled = busy;
   $('dupChkEmpty').disabled = busy;
   $('dupMaxGroups').disabled = busy;
+  $('dupMaxFileSize').disabled = busy;
+  $('dupMaxFileSizeUnit').disabled = busy;
+  $('btnDupMaxSizeClear').disabled = busy;
+  document.querySelectorAll('#dupSizePresets [data-size-value]').forEach(function(chip){
+    chip.disabled = busy;
+  });
   $('btnDupCancel').style.display = busy ? 'inline-block' : 'none';
   if (busy){
     $('tabDupResult').disabled = true;
@@ -3180,6 +3303,13 @@ function dupMapResult(payload){
   dupSkippedGroups = [];
   dupGroupLimit = Number(payload && payload.groupLimit) || dupGroupLimit;
   dupReachedGroupLimit = !!(payload && payload.reachedGroupLimit);
+  var resultMaxSize = payload && payload.maxFileSizeBytes !== null && payload.maxFileSizeBytes !== undefined && Number.isFinite(Number(payload.maxFileSizeBytes))
+    ? Number(payload.maxFileSizeBytes)
+    : null;
+  dupApplyActiveScope(
+    resultMaxSize,
+    (payload && payload.maxFileSizeLabel) || dupActiveMaxFileSizeLabel
+  );
   var groups = ((payload && payload.groups) || []).map(function(group){
     return {
       hash: group.contentHash || group.hash || '',
@@ -3319,6 +3449,9 @@ function dupRenderGroups(){
   var box = $('dupGroupList');
   box.innerHTML = '';
   $('dupEmptyState').style.display = filtered.length ? 'none' : 'block';
+  $('dupEmptyText').textContent = filtered.length || dupActiveMaxFileSizeBytes === null
+    ? '没有找到符合条件的重复文件'
+    : '本轮只查 ' + dupActiveMaxFileSizeLabel + ' 的 TXT 文件；可调整文件大小上限后重新查重';
 
   pageGroups.forEach(function(group){
     var groupIndex = dupGroups.indexOf(group);
@@ -3376,6 +3509,9 @@ function dupHandleProgress(progress){
     progress.phase === 'Hashing' ? '正在计算内容哈希…' : '查重完成'
   );
   $('dupFileCount').textContent = '已发现 ' + (Number(progress.fileCount) || 0).toLocaleString() + ' 个 TXT 文件';
+  if (dupActiveMaxFileSizeBytes !== null){
+    $('dupFileCount').textContent += '（已应用大小上限）';
+  }
   $('dupCandidateCount').textContent = '候选 ' + (Number(progress.candidateCount) || 0).toLocaleString() + ' 个';
   $('dupFoundGroups').textContent = '发现 ' + (Number(progress.groupCount) || 0).toLocaleString() + ' 组重复';
   var phaseIndex = progress.phase === 'Collecting' ? 0 : progress.phase === 'Screening' ? 1 : progress.phase === 'Hashing' ? 2 : 3;
@@ -3433,8 +3569,17 @@ function dupStartScan(){
   if (!folder){ toast('请选择有效的目标文件夹。', 'err'); return; }
   var maxGroups = dupReadMaxGroups();
   if (maxGroups === null) return;
+  var maxFileSize = dupReadMaxFileSize();
+  if (!maxFileSize.ok){
+    $('dupMaxFileSize').focus();
+    return;
+  }
 
   dupGroupLimit = maxGroups;
+  dupMaxFileSizeBytes = maxFileSize.bytes;
+  dupActiveMaxFileSizeBytes = maxFileSize.bytes;
+  dupActiveMaxFileSizeLabel = maxFileSize.label;
+  dupApplyActiveScope(maxFileSize.bytes, maxFileSize.label);
   dupReachedGroupLimit = false;
   $('dupProgFill').style.width = '0%';
   $('dupProgPct').textContent = '0%';
@@ -3445,12 +3590,14 @@ function dupStartScan(){
   dupSetPhase(0);
   dupSetBusy(true);
 
-  if (demoMode){ dupStartDemoScan(maxGroups); return; }
+  if (demoMode){ dupStartDemoScan(maxGroups, maxFileSize.bytes, maxFileSize.label); return; }
   postToHost('duplicate.scan.start', {
     folder: folder,
     includeHidden: $('dupChkHidden').checked,
     ignoreEmpty: $('dupChkEmpty').checked,
-    maxGroups: maxGroups
+    maxGroups: maxGroups,
+    maxFileSizeBytes: maxFileSize.bytes,
+    maxFileSizeLabel: maxFileSize.label
   });
 }
 
@@ -3465,7 +3612,19 @@ function dupCancelScan(){
   postToHost('duplicate.scan.cancel');
 }
 
-function dupStartDemoScan(maxGroups){
+function dupDemoFileStats(maxFileSizeBytes){
+  var files = 92438;
+  if (maxFileSizeBytes !== null && maxFileSizeBytes !== undefined){
+    if (maxFileSizeBytes <= 100 * DUP_SIZE_UNITS.KB) files = 18420;
+    else if (maxFileSizeBytes <= 1 * DUP_SIZE_UNITS.MB) files = 42680;
+    else if (maxFileSizeBytes <= 10 * DUP_SIZE_UNITS.MB) files = 68420;
+    else if (maxFileSizeBytes <= 100 * DUP_SIZE_UNITS.MB) files = 86740;
+  }
+  return { files:files, candidates:Math.max(412, Math.round(files * 0.067)) };
+}
+
+function dupStartDemoScan(maxGroups, maxFileSizeBytes, maxFileSizeLabel){
+  var stats = dupDemoFileStats(maxFileSizeBytes);
   dupDemoStartTimer = setTimeout(function(){
     var pct = 0;
     dupDemoProgressTimer = setInterval(function(){
@@ -3474,24 +3633,25 @@ function dupStartDemoScan(maxGroups){
         phase: pct < 28 ? 'Collecting' : pct < 68 ? 'Screening' : 'Hashing',
         percent: pct,
         currentFile: pct < 30 ? 'D:\\演示目录\\历史资料\\会议纪要.txt' : '正在计算 SHA-256：项目周报.txt',
-        fileCount: Math.floor(12486 * Math.min(1, pct / 28)),
-        candidateCount: pct < 28 ? 0 : Math.floor(6218 * Math.min(1, (pct - 28) / 35)),
+        fileCount: Math.floor(stats.files * Math.min(1, pct / 28)),
+        candidateCount: pct < 28 ? 0 : Math.floor(stats.candidates * Math.min(1, (pct - 28) / 35)),
         groupCount: pct < 68 ? 0 : Math.min(maxGroups, Math.floor(maxGroups * Math.min(1, (pct - 68) / 32)))
       });
       if (pct >= 100){
         clearInterval(dupDemoProgressTimer);
         dupDemoProgressTimer = null;
-        setTimeout(function(){ dupFinishDemoScan(maxGroups); }, 300);
+        setTimeout(function(){ dupFinishDemoScan(maxGroups, maxFileSizeBytes, maxFileSizeLabel); }, 300);
       }
     }, 70);
   }, 600);
 }
 
-function dupBuildDemoGroups(){
+function dupBuildDemoGroups(maxFileSizeBytes){
   var result = [];
   for (var i=0; i<5000; i++){
     var count = 2 + (i % 4);
     var size = 1024 + ((i * 7919) % (2 * 1024 * 1024));
+    if (maxFileSizeBytes !== null && maxFileSizeBytes !== undefined && size > maxFileSizeBytes) continue;
     var files = [];
     for (var j=0; j<count; j++){
       var base = ['会议纪要','项目周报','旅行账单','常用命令'][(i + j) % 4] + '_' + (1000 + i);
@@ -3525,8 +3685,9 @@ function dupBuildDemoSkipped(){
   });
 }
 
-function dupFinishDemoScan(maxGroups){
-  var allGroups = dupBuildDemoGroups();
+function dupFinishDemoScan(maxGroups, maxFileSizeBytes, maxFileSizeLabel){
+  var allGroups = dupBuildDemoGroups(maxFileSizeBytes);
+  var stats = dupDemoFileStats(maxFileSizeBytes);
   var reachedLimit = allGroups.length > maxGroups;
   dupGroupLimit = maxGroups;
   dupReachedGroupLimit = reachedLimit;
@@ -3536,12 +3697,14 @@ function dupFinishDemoScan(maxGroups){
   $('dupScanStatus').textContent = reachedLimit
     ? '已达到最多 ' + maxGroups.toLocaleString() + ' 组上限，查重已停止'
     : '查重完成';
-  $('dupFileCount').textContent = '已发现 12,486 个 TXT 文件';
-  $('dupCandidateCount').textContent = '比对 ' + (reachedLimit ? '部分候选' : '6,218 个大小相同的候选');
+  $('dupFileCount').textContent = '已发现 ' + stats.files.toLocaleString() + ' 个 TXT 文件'
+    + (maxFileSizeBytes === null || maxFileSizeBytes === undefined ? '' : '（已应用大小上限）');
+  $('dupCandidateCount').textContent = '比对 ' + (reachedLimit ? '部分候选' : stats.candidates.toLocaleString() + ' 个大小相同的候选');
   $('dupFoundGroups').textContent = reachedLimit
     ? '达到上限，共 ' + maxGroups.toLocaleString() + ' 组'
     : '发现 ' + allGroups.length.toLocaleString() + ' 组重复';
   dupGroups = allGroups.slice(0, maxGroups);
+  dupApplyActiveScope(maxFileSizeBytes, maxFileSizeLabel);
   dupSkippedGroups = [];
   dupSkippedFiles = dupBuildDemoSkipped();
   dupSkipped = dupSkippedFiles.length;
@@ -3603,6 +3766,16 @@ $('btnDupBrowse').addEventListener('click', function(){
 });
 $('btnDupStart').addEventListener('click', dupStartScan);
 $('btnDupCancel').addEventListener('click', dupCancelScan);
+$('dupMaxFileSize').addEventListener('input', dupUpdateSizeLimitUI);
+$('dupMaxFileSizeUnit').addEventListener('change', dupUpdateSizeLimitUI);
+$('btnDupMaxSizeClear').addEventListener('click', function(){
+  dupSetSizePreset('', 'MB');
+});
+$('dupSizePresets').addEventListener('click', function(event){
+  var chip = event.target.closest('[data-size-value]');
+  if (!chip) return;
+  dupSetSizePreset(chip.dataset.sizeValue, chip.dataset.sizeUnit);
+});
 $('dupTxtSearch').addEventListener('input', function(){
   dupSearchText = this.value.trim();
   dupPage = 1;
@@ -3756,6 +3929,7 @@ renderTree();
 rnRenderModeMenu();
 applyFilters();
 emptyFolderRefreshBadge();
+dupUpdateSizeLimitUI();
 </script>
 </body>
 </html>
