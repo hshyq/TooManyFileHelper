@@ -11,8 +11,8 @@
     <RootNamespace>文件整理助手</RootNamespace>
     <AssemblyName>文件整理助手</AssemblyName>
     <AssemblyTitle>文件整理助手</AssemblyTitle>
-    <Version>2.3.0</Version>
-    <FileVersion>2.3.0.0</FileVersion>
+    <Version>2.5.0</Version>
+    <FileVersion>2.5.0.0</FileVersion>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 

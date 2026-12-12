@@ -1,8 +1,10 @@
 using System.Formats.Tar;
 using System.IO.Compression;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using ClosedXML.Excel;
 using 文件整理助手;
 
 string root = Path.Combine(Path.GetTempPath(), "FileHelper-ArchiveSmoke-" + Guid.NewGuid().ToString("N"));
@@ -150,14 +152,14 @@ try
 
     string bridgeZip = Path.Combine(root, "桥接测试.zip");
     CreateZip(bridgeZip, "桥接.txt", "桥接内容");
-    var bridgeMessages = new List<(string Type, JsonElement Payload)>();
+    var bridgeMessages = new ConcurrentQueue<(string Type, JsonElement Payload)>();
     var bridge = new ArchiveBridgeService((type, payload) =>
     {
         using var document = JsonDocument.Parse(JsonSerializer.Serialize(payload, new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         }));
-        bridgeMessages.Add((type, document.RootElement.Clone()));
+        bridgeMessages.Enqueue((type, document.RootElement.Clone()));
     });
     using (var document = JsonDocument.Parse($$"""{"files":["{{bridgeZip.Replace("\\", "\\\\")}}"],"conflict":"rename"}"""))
     {
@@ -169,6 +171,43 @@ try
     Assert(bridgeDone.GetProperty("succeeded").GetInt32() == 1, "桥接解压应成功处理 1 个压缩包");
     Assert(File.ReadAllText(Path.Combine(root, "桥接测试", "桥接.txt")) == "桥接内容",
         "桥接解压应写入正确目录");
+
+    string bulkArchiveDirectory = Path.Combine(root, "批量压缩包");
+    Directory.CreateDirectory(bulkArchiveDirectory);
+    var bulkPaths = new List<string>();
+    for (int index = 1; index <= 520; index++)
+    {
+        string bulkZip = Path.Combine(bulkArchiveDirectory, $"批量_{index:000}.zip");
+        CreateZip(bulkZip, "内容.txt", $"第 {index} 个压缩包");
+        bulkPaths.Add(bulkZip);
+    }
+    var bulkResult = await extractor.ExtractAsync(
+        bulkPaths,
+        ArchiveConflictMode.Rename,
+        new Progress<ArchiveExtractProgress>(),
+        CancellationToken.None);
+    Assert(bulkResult.Succeeded == 520, "520 个压缩包应按顺序全部解压成功");
+    Assert(bulkResult.Items.Count == 520 && !bulkResult.Failed.Any(), "520 个压缩包不应因数量发生停止或遗漏");
+
+    string failureExportPath = Path.Combine(root, "解压失败清单.xlsx");
+    await new ArchiveFailureExporter().ExportAsync(
+        [
+            new ArchiveFailureExportItem(
+                corruptPath,
+                ArchiveExtractor.GetDefaultDestination(corruptPath),
+                "压缩包已损坏",
+                "第 1 批")
+        ],
+        failureExportPath);
+    Assert(File.Exists(failureExportPath), "解压失败清单应生成 XLSX");
+    using (var workbook = new XLWorkbook(failureExportPath))
+    {
+        var sheet = workbook.Worksheet("解压失败明细");
+        Assert(sheet.Cell(1, 1).GetString() == "序号", "失败清单序号表头应正确");
+        Assert(sheet.Cell(1, 6).GetString() == "失败原因", "失败清单原因表头应正确");
+        Assert(sheet.Cell(2, 4).GetString() == corruptPath, "失败清单应包含压缩包完整路径");
+        Assert(sheet.Cell(2, 6).GetString() == "压缩包已损坏", "失败清单应包含失败原因");
+    }
 
     Console.WriteLine("ArchiveExtractorSmoke: 全部通过");
 }

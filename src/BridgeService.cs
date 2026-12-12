@@ -96,6 +96,9 @@ public class BridgeService
                 case "archive.cancel":
                     _archiveBridge.Cancel();
                     break;
+                case "archive.failures.export":
+                    await _archiveBridge.ExportFailuresAsync(payload);
+                    break;
                 case "duplicate.scan.start":
                     await _duplicateBridge.StartAsync(payload);
                     break;

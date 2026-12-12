@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Windows.Forms;
 
 namespace 文件整理助手;
 
@@ -9,6 +10,7 @@ public class ArchiveBridgeService
 {
     private readonly Action<string, object?> _send;
     private readonly ArchiveExtractor _extractor = new();
+    private readonly ArchiveFailureExporter _failureExporter = new();
     private CancellationTokenSource? _cancellation;
     private DateTime _lastProgressSent = DateTime.MinValue;
 
@@ -114,6 +116,63 @@ public class ArchiveBridgeService
         _cancellation?.Cancel();
     }
 
+    /// <summary>
+    /// 导出本次 EXE 运行期间记录的解压失败清单。
+    /// </summary>
+    /// <param name="payload">包含 items 数组的前端消息参数。</param>
+    public async Task ExportFailuresAsync(JsonElement payload)
+    {
+        var items = ParseFailureItems(payload);
+        if (items.Count == 0)
+        {
+            Send("archive.failures.export.done", new
+            {
+                ok = false,
+                message = "当前没有可导出的解压失败明细。"
+            });
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "导出解压失败清单",
+            Filter = "Excel 工作簿 (*.xlsx)|*.xlsx",
+            DefaultExt = "xlsx",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = $"解压失败清单_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx"
+        };
+        if (dialog.ShowDialog() != DialogResult.OK)
+        {
+            Send("archive.failures.export.done", new
+            {
+                ok = false,
+                cancelled = true,
+                message = "已取消导出。"
+            });
+            return;
+        }
+
+        try
+        {
+            await _failureExporter.ExportAsync(items, dialog.FileName);
+            Send("archive.failures.export.done", new
+            {
+                ok = true,
+                path = dialog.FileName,
+                count = items.Count
+            });
+        }
+        catch (Exception ex)
+        {
+            Send("archive.failures.export.done", new
+            {
+                ok = false,
+                message = "导出失败：" + ex.Message
+            });
+        }
+    }
+
     private void OnProgress(ArchiveExtractProgress progress)
     {
         var now = DateTime.UtcNow;
@@ -177,6 +236,30 @@ public class ArchiveBridgeService
             string? value = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
             if (!string.IsNullOrWhiteSpace(value))
                 result.Add(value);
+        }
+        return result;
+    }
+
+    private static List<ArchiveFailureExportItem> ParseFailureItems(JsonElement element)
+    {
+        var result = new List<ArchiveFailureExportItem>();
+        if (element.ValueKind != JsonValueKind.Object ||
+            !element.TryGetProperty("items", out var items) ||
+            items.ValueKind != JsonValueKind.Array)
+            return result;
+
+        foreach (var item in items.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object)
+                continue;
+
+            string archivePath = GetString(item, "archivePath") ?? "";
+            string reason = GetString(item, "reason") ?? "未知原因";
+            result.Add(new ArchiveFailureExportItem(
+                archivePath,
+                GetString(item, "destinationFolder"),
+                reason,
+                GetString(item, "batchLabel")));
         }
         return result;
     }

@@ -99,6 +99,10 @@ input,select{font-family:inherit}
 .drop-panel .dp-hd .clear-link{color:var(--primary);cursor:pointer;font-size:12px}
 .drop-panel .dp-body{max-height:300px;overflow:auto;padding:6px}
 .drop-panel .dp-ft{padding:8px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.drop-panel .dp-ft.warn{color:#b45309;background:#fffbeb}
+.path-context-hint{padding:8px 12px;border-bottom:1px solid var(--line);background:#f8fafc;color:var(--muted);font-size:12px;line-height:1.5}
+.path-context-hint.is-active{background:#eff6ff;color:#1d4ed8}
+.tree-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
 .toolbar .spacer{flex:1}
 .batch-ops{display:flex;gap:8px}
 .folder-audit-btn{display:inline-flex;align-items:center;gap:7px}
@@ -393,6 +397,9 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
 .extract-intro{margin:16px 20px 10px;padding:11px 13px;border:1px solid #fde68a;background:#fffbeb;color:#854d0e;border-radius:10px;font-size:12.5px;line-height:1.7}
 .extract-intro b{color:#713f12}
 .extract-summary{padding:0 20px 10px;color:#475569;font-size:12.5px}
+.extract-session-failures{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 20px 12px;padding:10px 12px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#991b1b;font-size:12.5px}
+.extract-session-failures .grow{flex:1;min-width:180px}
+.extract-session-failures .btn{padding:5px 9px;font-size:12px}
 .extract-preview{min-height:120px;max-height:260px;overflow:auto;margin:0 20px 12px;border:1px solid var(--line);border-radius:9px;background:#f8fafc}
 .extract-row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,.9fr);gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #edf1f6;font-size:12px}
 .extract-row:last-child{border-bottom:0}
@@ -408,6 +415,21 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
 .extract-progress .meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .extract-progress .meta b{color:var(--text)}
 .extract-done-note{padding:12px 13px;border:1px solid var(--ok-line);background:var(--ok-bg);border-radius:9px;color:#166534;font-size:12.5px;line-height:1.7}
+.extract-done-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 20px 12px}
+.extract-failure-modal{width:860px;max-width:94vw;height:min(82vh,760px);display:flex;flex-direction:column}
+.extract-failure-modal .modal-bd{max-height:none;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.extract-failure-summary{margin:14px 20px 10px;padding:10px 12px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#991b1b;font-size:12.5px;line-height:1.65}
+.extract-failure-list{min-height:0;flex:1;overflow-y:auto;padding:0 20px 14px}
+.extract-failure-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.65fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.extract-failure-row:last-child{border-bottom:0}
+.extract-failure-name{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text)}
+.extract-failure-tag{flex:none;padding:2px 7px;border-radius:999px;background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger);font-size:11px;font-weight:600}
+.extract-failure-path{margin-top:4px;color:var(--muted);font-size:11.5px;line-height:1.5;word-break:break-all}
+.extract-failure-batch{margin-top:4px;color:#64748b;font-size:11px}
+.extract-failure-reason{color:#b91c1c;font-size:12px;line-height:1.6;word-break:break-word}
+.extract-failure-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.extract-failure-actions .btn{padding:5px 9px;font-size:12px}
+#modalExtractFailures{z-index:110}
 .extract-modal .modal-ft{flex:none}
 
 @media(max-width:640px){
@@ -415,6 +437,8 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
   .empty-folder-row .folder-derived{display:none}
   .extract-row{grid-template-columns:1fr;gap:2px}
   .extract-row .arrow{display:none}
+  .extract-failure-row{grid-template-columns:1fr}
+  .extract-failure-actions{justify-content:flex-start}
 }
 </style>
 </head>
@@ -432,7 +456,7 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
   <rect width="100" height="100" rx="22" fill="url(#logoGrad)"/>
   <g transform="translate(11.6 10.5)"><path d="M57.0994 3.6C57.0994 1.615 55.4834 0 53.4994 0C51.5154 0 49.8994 1.615 49.8994 3.6C49.8994 5.585 51.5154 7.2 53.4994 7.2C55.4834 7.2 57.0994 5.585 57.0994 3.6ZM51.8994 3.6C51.8994 4.482 52.6174 5.2 53.4994 5.2C54.3814 5.2 55.0994 4.482 55.0994 3.6C55.0994 2.718 54.3814 2 53.4994 2C52.6174 2 51.8994 2.718 51.8994 3.6ZM37.4994 8.2C43.0224 8.2 47.4994 12.677 47.4994 18.2C47.4994 23.723 43.0224 28.2 37.4994 28.2C31.9764 28.2 27.4994 23.723 27.4994 18.2C27.4994 12.677 31.9764 8.2 37.4994 8.2ZM35.2894 21.81L32.5894 19.11C32.1984 18.72 32.1984 18.08 32.5894 17.69C32.9804 17.3 33.6194 17.3 34.0094 17.69L35.9994 19.69L40.9894 14.69C41.3804 14.3 42.0194 14.3 42.4094 14.69C42.8004 15.081 42.8004 15.72 42.4094 16.11L36.7094 21.81C36.3184 22.201 35.6794 22.201 35.2894 21.81ZM18.6282 21.5358C19.0842 21.9528 19.1582 22.4528 19.1582 22.7958C19.1582 23.3048 18.9362 23.8128 18.5582 24.2258C18.1842 24.6328 18.2212 25.2628 18.6282 25.6358C18.8202 25.8118 19.0572 25.8958 19.2982 25.8958C19.5692 25.8958 19.8422 25.7908 20.0382 25.5758C20.7472 24.8028 21.1422 23.8238 21.1582 22.8258C21.1762 21.7598 20.7622 20.7838 19.9782 20.0658C18.3832 18.6058 15.9662 18.6168 14.4882 20.0958C14.0972 20.4868 14.0972 21.1148 14.4882 21.5058C14.8792 21.8968 15.5182 21.8958 15.9082 21.5058C16.6292 20.7868 17.8252 20.7998 18.6282 21.5358ZM53.5095 30.7094C53.0645 30.3834 52.9635 29.7544 53.2895 29.3094L56.2895 25.2094C56.6135 24.7644 57.2415 24.6634 57.6895 24.9894C58.1345 25.3154 58.2355 25.9444 57.9095 26.3894L54.9095 30.4894C54.7135 30.7574 54.4085 30.8994 54.0995 30.8994C53.8945 30.8994 53.6885 30.8394 53.5095 30.7094ZM66.5303 37.229C66.5693 37.272 66.6083 37.309 66.6403 37.359L76.6403 52.959C76.8373 53.268 76.8563 53.659 76.6803 53.979C76.5053 54.301 76.1653 54.499 75.8003 54.499L66.8003 54.499L66.8003 77.899C66.8003 78.452 66.3533 78.899 65.8003 78.899L11.0003 78.899C10.4483 78.899 10.0003 78.452 10.0003 77.899L10.0003 54.499L1.00034 54.499C0.634336 54.499 0.295336 54.3 0.120336 53.979C-0.0546643 53.658 -0.0366643 53.268 0.160336 52.959L10.1603 37.359C10.1923 37.308 10.2303 37.272 10.2703 37.229C10.2823 37.216 10.2873 37.191 10.3003 37.179C10.3813 37.1 10.4783 37.046 10.5803 36.999C10.6033 36.988 10.6263 36.969 10.6503 36.969C10.7603 36.928 10.8793 36.899 11.0003 36.899L65.8003 36.899C65.9213 36.899 66.0403 36.928 66.1503 36.969C66.1753 36.969 66.1963 36.988 66.2203 36.999C66.3213 37.046 66.4193 37.1 66.5003 37.179C66.5133 37.192 66.5183 37.216 66.5303 37.229ZM21.8503 52.499L2.83034 52.499L11.5503 38.899L30.5703 38.899L21.8503 52.499ZM65.2503 38.899L73.9703 52.499L42.9503 52.499L34.2303 38.899L65.2503 38.899ZM12.0003 76.519L12.0003 54.499L22.4003 54.499C22.7413 54.499 23.0563 54.325 23.2403 54.039L31.4003 41.309L31.4003 67.279L12.0003 76.519ZM42.4003 54.499L64.8003 54.499L64.8003 76.899L33.4003 76.899L33.4003 41.309L41.5603 54.039C41.7443 54.325 42.0593 54.499 42.4003 54.499ZM61.7994 73.9L52.0994 73.9L52.0994 69.6L61.7994 69.6L61.7994 73.9Z" fill-rule="evenodd" fill="#ffffff"/></g>
 </svg></div>
-      <div class="title">文件整理助手<span class="ver">v2.3.0</span></div>
+      <div class="title">文件整理助手<span class="ver">v2.5.0</span></div>
     </div>
     <nav class="tabs">
       <button class="tab active" data-tab="scan">扫描配置</button>
@@ -520,9 +544,10 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
         </div>
 
         <div class="dropdown" id="ddPath">
-          <button class="btn" id="btnPath"><span class="btn-label">路径</span> <span class="caret">&#9662;</span></button>
+          <button class="btn" id="btnPath" title="按所在路径筛选，选项随其他筛选条件联动"><span class="btn-label">路径</span> <span class="caret">&#9662;</span></button>
           <div class="drop-panel" id="panelPath" style="min-width:340px">
             <div class="dp-hd">按所在路径筛选<span class="clear-link" id="clearPath">清除</span></div>
+            <div class="path-context-hint" id="pathContextHint">当前显示全部扫描路径</div>
             <div class="tree-search">
               <input class="textbox" id="txtTreeSearch" placeholder="搜索文件夹…">
             </div>
@@ -985,6 +1010,11 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
         每个压缩文件会解压到其所在目录下、与压缩包同名的独立文件夹中。<b>解压完成后不会自动更新当前扫描结果。</b>
       </div>
       <div class="extract-summary" id="extractSummary"></div>
+      <div class="extract-session-failures" id="extractSessionFailures" style="display:none">
+        <span class="grow">本次运行已累计记录 <b id="extractSessionFailureCount">0</b> 个解压失败；关闭或重新打开本弹窗不会清空，关闭 EXE 后清空。</span>
+        <button class="btn danger" id="btnExtractSessionView" type="button">查看失败明细</button>
+        <button class="btn" id="btnExtractSessionExport" type="button">导出清单</button>
+      </div>
       <div class="extract-preview" id="extractPreview"></div>
       <div class="extract-options" id="extractOptions">
         <div class="title">目标文件夹已存在时</div>
@@ -999,10 +1029,36 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
         <div class="progress-track"><div class="progress-fill" id="extractProgressFill"></div></div>
       </div>
       <div class="extract-done-note" id="extractDoneNote" style="display:none"></div>
+      <div class="extract-done-actions" id="extractDoneActions" style="display:none">
+        <button class="btn danger" id="btnExtractViewFailures" type="button">查看本次失败明细</button>
+        <button class="btn" id="btnExtractExportFailures" type="button">导出本次运行清单</button>
+      </div>
     </div>
     <div class="modal-ft">
       <button class="btn" id="btnExtractCancel" type="button">取消</button>
       <button class="btn primary" id="btnExtractConfirm" type="button">开始解压</button>
+    </div>
+  </div>
+</div>
+
+<!-- 本次 EXE 运行期间的解压失败明细 -->
+<div class="modal-mask" id="modalExtractFailures">
+  <div class="modal extract-failure-modal">
+    <div class="modal-hd">
+      解压失败明细
+      <span class="rn-hd-sub" id="extractFailureHeadCount"></span>
+      <button class="modal-close" id="btnExtractFailuresClose" type="button" title="关闭">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="extract-failure-summary">
+        记录本次 EXE 运行期间的全部解压失败，关闭或重新打开批量解压弹窗都不会清空；关闭 EXE 后自动清空。
+      </div>
+      <div class="extract-failure-list" id="extractFailureList"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="btnExtractFailureCopyAll" type="button">复制全部路径</button>
+      <button class="btn primary" id="btnExtractFailureExport" type="button">导出失败清单</button>
+      <button class="btn" id="btnExtractFailureClose" type="button">关闭</button>
     </div>
   </div>
 </div>
@@ -1012,8 +1068,8 @@ body.result-layout #panel-result .vlist{flex:1;height:auto;min-height:0}
 <script>
 'use strict';
 /* ================= 运行模式与通信层 ================= */
-console.log('[文件整理助手] UI 版本 2026-12-09-01');
-document.documentElement.setAttribute('data-ui-version', '2026-12-09-01');
+console.log('[文件整理助手] UI 版本 2026-12-12-02');
+document.documentElement.setAttribute('data-ui-version', '2026-12-12-02');
 var isWebView = !!(window.chrome && window.chrome.webview);
 var demoMode = !isWebView;
 var lastExportPath = '';
@@ -1053,6 +1109,7 @@ function handleHostMessage(msg){
     case 'folder.delete.done': emptyFolderHandleDeleteDone(msg.payload); break;
     case 'archive.progress': extractHandleProgress(msg.payload); break;
     case 'archive.done': extractHandleDone(msg.payload); break;
+    case 'archive.failures.export.done': extractHandleFailureExportDone(msg.payload); break;
     case 'duplicate.scan.progress': dupHandleProgress(msg.payload); break;
     case 'duplicate.scan.done': dupHandleDone(msg.payload); break;
     case 'duplicate.scan.cancelled': dupHandleCancelled(msg.payload); break;
@@ -1705,6 +1762,16 @@ var sizeTiers = [
 
 /* ================= 树状路径（从结果构建） ================= */
 var tree = [];
+var treeLookup = Object.create(null);
+function indexTreeNodes(nodes){
+  treeLookup = Object.create(null);
+  (function walk(ns){
+    for (var i=0;i<ns.length;i++){
+      treeLookup[ns[i].full.toLowerCase()] = ns[i];
+      walk(ns[i].children);
+    }
+  })(nodes);
+}
 function buildTreeFromFiles(files, baseDir){
   var base = (baseDir || '').replace(/\\+$/,'');
   var baseLower = base.toLowerCase();
@@ -1779,19 +1846,70 @@ function refreshAncestors(node){
     p = p.parent;
   }
 }
+function contextMatch(f){
+  return nameMatch(f) && formatMatch(f) && sizeMatch(f);
+}
+function hasPathContextFilters(){
+  return state.name!=='' || state.formats.size>0 || state.sizeIdx>0;
+}
+function pathContextLabel(){
+  var labels = [];
+  if (state.name!=='') labels.push('名称');
+  if (state.formats.size>0) labels.push('已选 ' + state.formats.size + ' 种格式');
+  if (state.sizeIdx>0) labels.push(sizeTiers[state.sizeIdx].label + ' 大小');
+  return labels.join(' + ');
+}
+function refreshTreeContextCounts(){
+  (function reset(ns){
+    for (var i=0;i<ns.length;i++){
+      ns[i].contextCount = 0;
+      reset(ns[i].children);
+    }
+  })(tree);
+
+  var files = allData.filter(contextMatch);
+  files.forEach(function(f){
+    var idx = f.path.lastIndexOf('\\');
+    var dir = idx >= 0 ? f.path.substring(0, idx) : '';
+    var node = treeLookup[dir.toLowerCase()];
+    while (node){
+      node.contextCount = (node.contextCount || 0) + 1;
+      node = node.parent;
+    }
+  });
+  return files.length;
+}
+function updatePathFooter(){
+  var selected = checkedNodes(tree, []);
+  var mismatched = selected.filter(function(node){ return node.contextCount===0; }).length;
+  var text = '已选 ' + selected.length + ' 个文件夹';
+  if (mismatched>0) text += ' · 其中 ' + mismatched + ' 个不含当前匹配文件';
+  $('pathFt').textContent = text;
+  $('pathFt').classList.toggle('warn', mismatched>0);
+}
 function renderTree(){
   var box = $('treeBox');
   box.innerHTML = '';
   var kw = $('txtTreeSearch').value.trim().toLowerCase();
-  var selCount = checkedNodes(tree, []).length;
-  $('pathFt').textContent = '已选 ' + selCount + ' 个文件夹';
+  var contextActive = hasPathContextFilters();
+  var contextLabel = pathContextLabel();
+  var contextFiles = refreshTreeContextCounts();
+  var hint = $('pathContextHint');
+  hint.classList.toggle('is-active', contextActive);
+  hint.textContent = contextActive
+    ? '仅显示符合「' + contextLabel + '」的文件所在路径'
+    : '当前显示全部扫描路径';
+  updatePathFooter();
+  var rendered = 0;
   (function walk(nodes, depth){
     for (var i=0;i<nodes.length;i++){
       var n = nodes[i];
+      if (n.contextCount<=0) continue;
       var hasMatch = kw==='' || n.name.toLowerCase().indexOf(kw)>=0;
       var childHasMatch = false;
       (function w2(xs){
         for (var j=0;j<xs.length;j++){
+          if (xs[j].contextCount<=0) continue;
           if (xs[j].name.toLowerCase().indexOf(kw)>=0){ childHasMatch = true; return; }
           w2(xs[j].children);
         }
@@ -1825,16 +1943,24 @@ function renderTree(){
       nmel.title = n.full;
       var cnt = document.createElement('span');
       cnt.className = 'cnt';
-      cnt.textContent = n.totalCount.toLocaleString() + ' 个';
+      cnt.textContent = n.contextCount.toLocaleString() + ' 个';
       row.appendChild(cb); row.appendChild(ico); row.appendChild(nmel); row.appendChild(cnt);
       box.appendChild(row);
+      rendered++;
       walk(n.children, depth+1);
     }
   })(tree, 0);
+  if (!rendered){
+    var empty = document.createElement('div');
+    empty.className = 'tree-empty';
+    empty.textContent = contextFiles>0 || kw===''
+      ? '当前筛选组合下没有匹配路径。'
+      : '没有匹配的路径，试试调整搜索词或筛选条件。';
+    box.appendChild(empty);
+  }
 }
 function syncTreeChecks(){
-  var selCount = checkedNodes(tree, []).length;
-  $('pathFt').textContent = '已选 ' + selCount + ' 个文件夹';
+  updatePathFooter();
   var inputs = $('treeBox').querySelectorAll('input[type=checkbox]');
   for (var i=0;i<inputs.length;i++){
     var cb = inputs[i];
@@ -1871,7 +1997,7 @@ function renderFmt(){
     cb.checked = state.formats.has(ext);
     cb.addEventListener('change', function(){
       if (cb.checked) state.formats.add(ext); else state.formats.delete(ext);
-      applyFilters(); renderFmt();
+      applyFilters(); renderFmt(); renderTree();
     });
     var nm = document.createElement('span'); nm.textContent = ext || '无扩展名';
     var cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = (extCounts[ext]||0).toLocaleString();
@@ -1880,7 +2006,7 @@ function renderFmt(){
   });
   $('fmtFt').textContent = '已选 ' + state.formats.size + ' 种格式';
 }
-$('clearFmt').addEventListener('click', function(){ state.formats.clear(); applyFilters(); renderFmt(); });
+$('clearFmt').addEventListener('click', function(){ state.formats.clear(); applyFilters(); renderFmt(); renderTree(); });
 function formatMatch(f){ return state.formats.size===0 || state.formats.has(f.ext); }
 
 /* ================= 大小档位 ================= */
@@ -1894,7 +2020,7 @@ function renderTiers(){
     radio.type = 'radio';
     radio.name = 'tier';
     radio.checked = state.sizeIdx===idx;
-    radio.addEventListener('change', function(){ if (radio.checked){ state.sizeIdx = idx; applyFilters(); renderTiers(); } });
+    radio.addEventListener('change', function(){ if (radio.checked){ state.sizeIdx = idx; applyFilters(); renderTiers(); renderTree(); } });
     item.appendChild(radio);
     item.appendChild(document.createTextNode(tier.label));
     list.appendChild(item);
@@ -1910,6 +2036,7 @@ var nameInput = $('txtNameFilter');
 function applyNameFilter(){
   state.name = nameInput.value.trim().toLowerCase();
   applyFilters();
+  renderTree();
 }
 nameInput.addEventListener('keydown', function(e){ if (e.key==='Enter'){ e.preventDefault(); applyNameFilter(); toast('名称筛选已应用','ok'); } });
 nameInput.addEventListener('blur', function(){ applyNameFilter(); });
@@ -1919,6 +2046,7 @@ $('btnClearName').addEventListener('click', function(){
   state.name = '';
   $('btnClearName').style.display = 'none';
   applyFilters();
+  renderTree();
   toast('已清空名称筛选', 'ok');
 });
 function nameMatch(f){ return state.name==='' || f.name.toLowerCase().indexOf(state.name)>=0; }
@@ -2847,6 +2975,10 @@ var extractRunning = false;
 var extractDone = false;
 var extractTimer = null;
 var extractResult = null;
+var extractSessionFailures = [];
+var extractCurrentFailureCount = 0;
+var extractBatchSequence = 0;
+var extractCurrentBatchLabel = '';
 
 function isArchiveFile(file){
   return !!(file && ARCHIVE_EXTENSIONS[String(file.ext || '').toLowerCase()]);
@@ -2881,11 +3013,14 @@ function resetExtractModal(){
   extractRunning = false;
   extractDone = false;
   extractResult = null;
+  extractCurrentFailureCount = 0;
   if (extractTimer){ clearInterval(extractTimer); extractTimer = null; }
   $('extractIntro').style.display = '';
   $('extractOptions').style.display = '';
   $('extractProgress').style.display = 'none';
   $('extractDoneNote').style.display = 'none';
+  $('extractDoneActions').style.display = 'none';
+  $('modalExtractFailures').classList.remove('open');
   $('extractProgressFill').style.width = '0%';
   $('extractProgressPct').textContent = '0%';
   $('btnExtractCancel').textContent = '取消';
@@ -2893,12 +3028,13 @@ function resetExtractModal(){
   $('btnExtractConfirm').textContent = '开始解压';
   $('btnExtractConfirm').disabled = false;
   $('extractHeadCount').textContent = '';
+  updateExtractSessionFailureUI();
 }
 
 function openExtractModal(){
   var selected = getSelected();
   extractFiles = selected.filter(isArchiveFile);
-  if (!extractFiles.length){
+  if (!extractFiles.length && !extractSessionFailures.length){
     toast('请先勾选 ZIP、RAR、7Z、TAR、GZ 或 TGZ 压缩文件。', 'warn');
     return;
   }
@@ -2906,6 +3042,13 @@ function openExtractModal(){
   document.documentElement.style.overflow = 'hidden';
   document.body.style.overflow = 'hidden';
   $('modalExtract').classList.add('open');
+  if (!extractFiles.length){
+    $('extractHeadCount').textContent = '0 个';
+    $('extractSummary').textContent = '当前没有勾选可解压文件；仍可查看本次 EXE 运行期间已记录的解压失败明细。';
+    $('extractPreview').innerHTML = '';
+    $('btnExtractConfirm').disabled = true;
+    return;
+  }
   $('extractHeadCount').textContent = extractFiles.length.toLocaleString() + ' 个';
   var ignored = Math.max(0, selected.length - extractFiles.length);
   $('extractSummary').innerHTML = ignored
@@ -2928,13 +3071,106 @@ function closeExtractModal(){
     return;
   }
   $('modalExtract').classList.remove('open');
+  $('modalExtractFailures').classList.remove('open');
   document.documentElement.style.overflow = '';
   document.body.style.overflow = '';
 }
 
-function showExtractCompletion(succeeded, skipped, failed, cancelled){
+function extractFailureName(item){
+  var path = item.archivePath || item.path || '';
+  var parts = path.split('\\');
+  return item.name || parts[parts.length - 1] || '批量解压任务';
+}
+
+function updateExtractSessionFailureUI(){
+  var count = extractSessionFailures.length;
+  $('extractSessionFailureCount').textContent = count.toLocaleString();
+  $('extractSessionFailures').style.display = count ? 'flex' : 'none';
+}
+
+function appendExtractSessionFailures(items){
+  if (!Array.isArray(items) || !items.length) return;
+  items.forEach(function(item){
+    extractSessionFailures.push({
+      archivePath: item.archivePath || item.path || '',
+      destinationFolder: item.destinationFolder || '',
+      reason: item.reason || '未知原因',
+      batchLabel: extractCurrentBatchLabel
+    });
+  });
+  updateExtractSessionFailureUI();
+}
+
+function renderExtractFailures(){
+  $('extractFailureHeadCount').textContent = ' · 共 ' + extractSessionFailures.length.toLocaleString() + ' 项';
+  if (!extractSessionFailures.length){
+    $('extractFailureList').innerHTML = '<div class="tree-empty">本次 EXE 运行期间没有解压失败。</div>';
+    return;
+  }
+  $('extractFailureList').innerHTML = extractSessionFailures.map(function(item, index){
+    var path = item.archivePath || '';
+    var destination = item.destinationFolder || '未生成目标文件夹';
+    return '<div class="extract-failure-row">'
+      + '<div><div class="extract-failure-name"><span class="extract-failure-tag">失败</span>'
+      + escapeHtml(extractFailureName(item)) + '</div>'
+      + '<div class="extract-failure-path">' + escapeHtml(path || '无具体文件路径') + '</div>'
+      + '<div class="extract-failure-path">目标：' + escapeHtml(destination) + '</div>'
+      + '<div class="extract-failure-batch">' + escapeHtml(item.batchLabel || '本次运行') + '</div></div>'
+      + '<div class="extract-failure-reason">' + escapeHtml(item.reason || '未知原因') + '</div>'
+      + '<div class="extract-failure-actions">'
+      + '<button class="btn" type="button" data-extract-copy="' + index + '">复制路径</button>'
+      + '<button class="btn" type="button" data-extract-open="' + index + '">打开位置</button>'
+      + '</div></div>';
+  }).join('');
+}
+
+function copyExtractText(text){
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast('已复制路径', 'ok');
+    }).catch(function(){
+      toast('复制路径失败，请手动复制。', 'err');
+    });
+    return;
+  }
+  var textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    toast('已复制路径', 'ok');
+  } catch (err) {
+    toast('复制路径失败，请手动复制。', 'err');
+  }
+  textarea.remove();
+}
+
+function openExtractFailures(){
+  renderExtractFailures();
+  $('modalExtractFailures').classList.add('open');
+}
+
+function exportExtractFailures(){
+  if (!extractSessionFailures.length){
+    toast('当前没有可导出的解压失败明细。', 'warn');
+    return;
+  }
+  if (demoMode){
+    toast('浏览器预览模式不生成真实文件，请在桌面程序中导出。', 'warn');
+    return;
+  }
+  postToHost('archive.failures.export', { items: extractSessionFailures });
+}
+
+function showExtractCompletion(succeeded, skipped, failed, cancelled, failureItems){
   extractRunning = false;
   extractDone = true;
+  extractCurrentFailureCount = Array.isArray(failureItems) ? failureItems.length : 0;
+  appendExtractSessionFailures(failureItems);
   if (!cancelled){
     $('extractProgressFill').style.width = '100%';
     $('extractProgressPct').textContent = '100%';
@@ -2953,6 +3189,9 @@ function showExtractCompletion(succeeded, skipped, failed, cancelled){
   }
   summary += '当前扫描结果仍保持原样，未自动加入解压后的文件。';
   $('extractDoneNote').innerHTML = summary;
+  $('extractDoneActions').style.display = extractCurrentFailureCount ? 'flex' : 'none';
+  $('btnExtractViewFailures').textContent = '查看本次失败明细 (' + extractCurrentFailureCount.toLocaleString() + ')';
+  $('btnExtractExportFailures').textContent = '导出本次运行清单 (' + extractSessionFailures.length.toLocaleString() + ')';
   $('extractOptions').style.display = 'none';
   $('btnExtractCancel').textContent = '稍后处理';
   $('btnExtractCancel').disabled = false;
@@ -2963,6 +3202,9 @@ function showExtractCompletion(succeeded, skipped, failed, cancelled){
 }
 
 function setExtractRunningUI(){
+  extractBatchSequence++;
+  extractCurrentBatchLabel = '第 ' + extractBatchSequence + ' 批 · '
+    + new Date().toLocaleTimeString('zh-CN', { hour12: false });
   extractRunning = true;
   extractDone = false;
   $('extractOptions').style.display = 'none';
@@ -2993,7 +3235,19 @@ function startDemoExtraction(){
       clearInterval(extractTimer);
       extractTimer = null;
       setTimeout(function(){
-        showExtractCompletion(total, 0, 0, false);
+        var failedFile = extractFiles[total - 1];
+        var demoFailures = failedFile ? [{
+          archivePath: failedFile.path,
+          destinationFolder: archiveOutputPath(failedFile),
+          reason: '原型演示：压缩包已损坏或不是有效的压缩文件'
+        }] : [];
+        showExtractCompletion(
+          Math.max(0, total - demoFailures.length),
+          0,
+          demoFailures.length,
+          false,
+          demoFailures
+        );
       }, 220);
     }
   }, 120);
@@ -3032,9 +3286,19 @@ function extractHandleDone(p){
   extractResult = p;
   extractRunning = false;
   if (!p.ok){
+    var batchErrorMessage = p.message || '未知错误';
+    var invalidBatchFailures = Array.isArray(p.invalidItems) ? p.invalidItems : [];
+    var batchFailures = invalidBatchFailures.length
+      ? invalidBatchFailures
+      : [{ name: '整批解压任务', reason: batchErrorMessage }];
     extractDone = true;
+    extractCurrentFailureCount = batchFailures.length;
+    appendExtractSessionFailures(batchFailures);
     $('extractDoneNote').style.display = '';
-    $('extractDoneNote').innerHTML = '<b>解压未完成：</b>' + escapeHtml(p.message || '未知错误');
+    $('extractDoneNote').innerHTML = '<b>解压未完成：</b>' + escapeHtml(batchErrorMessage);
+    $('extractDoneActions').style.display = 'flex';
+    $('btnExtractViewFailures').textContent = '查看本次失败明细 (' + extractCurrentFailureCount.toLocaleString() + ')';
+    $('btnExtractExportFailures').textContent = '导出本次运行清单 (' + extractSessionFailures.length.toLocaleString() + ')';
     $('extractOptions').style.display = 'none';
     $('btnExtractCancel').textContent = '稍后处理';
     $('btnExtractCancel').disabled = false;
@@ -3051,11 +3315,21 @@ function extractHandleDone(p){
     Number(p.succeeded) || 0,
     Number(p.skipped) || 0,
     failed.length,
-    !!p.cancelled
+    !!p.cancelled,
+    failed
   );
   failed.slice(0, 3).forEach(function(item){
-    toast('解压失败：' + item.path + '（' + item.reason + '）', 'err');
+    toast('解压失败：' + (item.archivePath || item.path || '') + '（' + item.reason + '）', 'err');
   });
+}
+
+function extractHandleFailureExportDone(p){
+  p = p || {};
+  if (p.ok){
+    toast('解压失败清单导出成功：' + p.path, 'ok');
+  } else {
+    toast(p.message || '解压失败清单导出失败', p.cancelled ? 'warn' : 'err');
+  }
 }
 
 function goToScanConfiguration(){
@@ -3069,6 +3343,42 @@ function goToScanConfiguration(){
 
 $('btnExtract').addEventListener('click', openExtractModal);
 $('btnExtractClose').addEventListener('click', closeExtractModal);
+$('btnExtractSessionView').addEventListener('click', openExtractFailures);
+$('btnExtractSessionExport').addEventListener('click', exportExtractFailures);
+$('btnExtractViewFailures').addEventListener('click', openExtractFailures);
+$('btnExtractExportFailures').addEventListener('click', exportExtractFailures);
+$('btnExtractFailuresClose').addEventListener('click', function(){
+  $('modalExtractFailures').classList.remove('open');
+});
+$('btnExtractFailureClose').addEventListener('click', function(){
+  $('modalExtractFailures').classList.remove('open');
+});
+$('btnExtractFailureExport').addEventListener('click', exportExtractFailures);
+$('btnExtractFailureCopyAll').addEventListener('click', function(){
+  copyExtractText(extractSessionFailures.map(function(item){
+    return item.archivePath || '';
+  }).filter(Boolean).join('\n'));
+});
+$('extractFailureList').addEventListener('click', function(e){
+  var copyButton = e.target.closest('[data-extract-copy]');
+  if (copyButton){
+    var copyIndex = Number(copyButton.getAttribute('data-extract-copy'));
+    var copyItem = extractSessionFailures[copyIndex];
+    if (copyItem) copyExtractText(copyItem.archivePath || '');
+    return;
+  }
+  var openButton = e.target.closest('[data-extract-open]');
+  if (openButton){
+    var openIndex = Number(openButton.getAttribute('data-extract-open'));
+    var openItem = extractSessionFailures[openIndex];
+    if (!openItem || !openItem.archivePath) return;
+    if (demoMode){
+      toast('（预览）将在资源管理器中打开并选中：' + openItem.archivePath, 'ok');
+    } else {
+      postToHost('explorer.select', { path: openItem.archivePath });
+    }
+  }
+});
 $('btnExtractCancel').addEventListener('click', function(){
   if (!extractRunning){
     closeExtractModal();
@@ -3078,7 +3388,7 @@ $('btnExtractCancel').addEventListener('click', function(){
   $('btnExtractCancel').textContent = '正在取消…';
   if (demoMode){
     if (extractTimer){ clearInterval(extractTimer); extractTimer = null; }
-    showExtractCompletion(0, 0, 0, true);
+    showExtractCompletion(0, 0, 0, true, []);
     return;
   }
   postToHost('archive.cancel');
@@ -3143,6 +3453,7 @@ function rebuildIndex(){
   allData.forEach(function(f){ extCounts[f.ext] = (extCounts[f.ext]||0)+1; });
   extList = Object.keys(extCounts).sort();
   tree = buildTreeFromFiles(allData, demoMode ? '' : $('txtFolder').value.trim());
+  indexTreeNodes(tree);
   applyFilters(); renderFmt(); renderTiers(); renderTree();
 }
 

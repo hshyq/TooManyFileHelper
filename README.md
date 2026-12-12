@@ -9,7 +9,7 @@
 
 ### 项目简介
 
-「文件整理助手」是一款面向 Windows 10/11 x64 的免安装单文件工具。选定目标文件夹后，程序递归遍历该文件夹下所有文件（含所有层级子文件夹），在本地 HTML 界面中展示文件清单，支持按 **文件名称 / 格式 / 所在路径 / 文件大小** 搜索筛选、表头排序，并可勾选多个文件（可跨文件夹）执行**批量移动、批量改名、批量删除（回收站）**。v2.1 新增 **TXT 内容查重**；v2.2 新增 **无文件文件夹安全清理**、**批量解压** 和查重结果页常驻清理入口。可选导出包含 **文件名称、格式、所在全路径、文件大小** 的 `.xlsx` 清单。
+「文件整理助手」是一款面向 Windows 10/11 x64 的免安装单文件工具。选定目标文件夹后，程序递归遍历该文件夹下所有文件（含所有层级子文件夹），在本地 HTML 界面中展示文件清单，支持按 **文件名称 / 格式 / 所在路径 / 文件大小** 搜索筛选、表头排序，并可勾选多个文件（可跨文件夹）执行**批量移动、批量改名、批量删除（回收站）**。v2.1 新增 **TXT 内容查重**；v2.2 新增 **无文件文件夹安全清理**、**批量解压** 和查重结果页常驻清理入口；v2.3 新增 **TXT 查重最大文件大小限制**；v2.4 新增 **扫描结果路径筛选联动**；v2.5 新增 **批量解压失败明细与本次运行期间导出**。可选导出包含 **文件名称、格式、所在全路径、文件大小** 的 `.xlsx` 清单。
 
 适合文件归档整理、资产盘点、目录结构导出等场景。无需命令行知识，双击即可使用。
 
@@ -19,10 +19,10 @@
 - **递归扫描**：遍历所有子文件夹层级，深度无上限；支持「包含隐藏文件和文件夹」选项。
 - **智能跳过**：权限不足的文件夹自动跳过并提示；符号链接 / 连接点 / 挂载点目录跳过避免循环引用。
 - **无文件文件夹清理**：扫描时识别整棵子树均无文件的目录；隐藏文件和系统文件始终计入安全判断。支持树形批量勾选、父级级联、搜索、二次确认和回收站删除。
-- **批量解压**：支持 ZIP / RAR / 7Z / TAR / GZ / TGZ，每个压缩包解压到同目录同名独立文件夹；提供冲突策略、进度、取消、逐项失败提示和路径穿越防护。解压后不自动刷新扫描结果。
+- **批量解压**：支持 ZIP / RAR / 7Z / TAR / GZ / TGZ，每个压缩包解压到同目录同名独立文件夹；提供冲突策略、进度、取消和路径穿越防护。失败明细在本次 EXE 运行期间累计保留，关闭或重开弹窗不清空，可复制路径、打开位置并导出 XLSX；关闭 EXE 后清空。解压后不自动刷新扫描结果。
 - **虚拟滚动表格**：10 万级文件流畅浏览，DOM 渲染量恒定。
 - **窗口内固定布局**：扫描结果页的筛选/操作区、表头和底部统计固定，仅中间文件列表滚动。
-- **搜索与筛选**：文件名称（回车/失焦触发）、格式多选、路径树状下拉（勾选/半勾选/父子联动，选项以扫描结果为准）、大小档位（<1KB 至 ≥1GB）；筛选按钮实时回显已选内容。
+- **搜索与筛选**：文件名称（回车/失焦触发）、格式多选、路径树状下拉（勾选/半勾选/父子联动，路径选项随名称、格式、大小联动并同步匹配计数）、大小档位（<1KB 至 ≥1GB）；筛选按钮实时回显已选内容。
 - **表头排序**：文件名称 / 格式 / 所在全路径 / 文件大小，升序降序切换；默认按全路径升序（与 Excel 一致）。
 - **点击路径定位**：结果页点击某行路径 → 资源管理器打开并选中该文件（超长路径自动兜底）。
 - **批量移动**：跨文件夹勾选 → 选择目标文件夹 → 预览「源 → 目标」→ 冲突策略（跳过/覆盖/自动重命名，默认跳过）→ 结果汇总。
@@ -37,7 +37,7 @@
 
 ```
  ┌──────────────────────────────────────────────────────────────┐
- │  (Logo) 文件整理助手 v2.3.0 [扫描配置][扫描结果][TXT查重][查重结果] │
+ │  (Logo) 文件整理助手 v2.5.0 [扫描配置][扫描结果][TXT查重][查重结果] │
  ├──────────────────────────────────────────────────────────────┤
  │  扫描配置（标签 1）                                           │
  │  目标文件夹: [____________] [浏览文件夹]   ☐ 包含隐藏文件      │
@@ -89,12 +89,13 @@ dotnet run --project src/文件整理助手.csproj
 ```powershell
 dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true `
+  -p:EnableCompressionInSingleFile=true `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:DebugType=embedded `
   -o ./publish
 ```
 
-产物为 `publish/文件整理助手.exe`，版本 v2.3.0；ZIP 文件为 `publish/TooManyFileHelper-v2.3.0-win-x64.zip`。可在任意 Windows 10/11 x64 机器上双击运行，无需预装运行时（WebView2 运行时 Win11 自带、Win10 基本随 Edge 安装）。发布产物通过 GitHub Releases 分发，不提交到仓库。
+产物为 `publish/文件整理助手.exe`，版本 v2.5.0；ZIP 文件为 `publish/TooManyFileHelper-v2.5.0-win-x64.zip`。可在任意 Windows 10/11 x64 机器上双击运行，无需预装运行时（WebView2 运行时 Win11 自带、Win10 基本随 Edge 安装）。发布产物通过 GitHub Releases 分发，不提交到仓库。
 
 ### 项目结构
 
@@ -110,13 +111,15 @@ dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contai
 |   +-- FolderSafety.cs      # 空目录复核与扫描范围校验
 |   +-- FolderCleanupBridgeService.cs # 空文件夹删除桥接
 |   +-- ArchiveExtractor.cs  # 批量解压引擎
-|   +-- ArchiveBridgeService.cs # 解压进度与取消桥接
+|   +-- ArchiveBridgeService.cs # 解压消息、进度、取消与失败导出桥接
+|   +-- ArchiveFailureExporter.cs # 会话失败清单 XLSX 导出
 |   +-- ArchiveModels.cs     # 解压模型
 |   +-- ExcelExporter.cs     # .xlsx 导出（可选）
 |   +-- FileEntry.cs         # 数据模型
 |   +-- DuplicateBridgeService.cs # TXT 查重消息、取消和删除保护
 |   +-- DuplicateScanner.cs  # TXT 大小预筛 + SHA-256 分组
 |   +-- DuplicateModels.cs   # 查重结果与进度模型
+|   +-- DuplicateSkippedExporter.cs # 跳过重复组 XLSX 导出
 |   +-- FileContentHasher.cs # 流式 SHA-256
 |   +-- ui/index.html        # HTML 界面（嵌入式资源）
 |   +-- Assets/              # Logo 与图标资源（logo.svg / app.ico）
@@ -147,7 +150,7 @@ dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contai
 
 ### About
 
-**TooManyFileHelper** is a portable, single-file Windows tool for Windows 10/11 x64. Pick a target folder and it recursively scans every file (including files in all subfolders), then shows the inventory in a local HTML interface. You can search and filter by **name / extension / folder path / size**, sort columns, and select multiple files (across folders) to **move, rename, or delete (to Recycle Bin)** in batch. v2.1 adds **TXT content deduplication**; v2.2 adds **safe empty-folder-tree cleanup**, **batch archive extraction**, and persistent duplicate-result selection/cleanup actions. Optionally export a `.xlsx` inventory with **file name, extension, full path, and file size**.
+**TooManyFileHelper** is a portable, single-file Windows tool for Windows 10/11 x64. Pick a target folder and it recursively scans every file (including files in all subfolders), then shows the inventory in a local HTML interface. You can search and filter by **name / extension / folder path / size**, sort columns, and select multiple files (across folders) to **move, rename, or delete (to Recycle Bin)** in batch. v2.1 adds **TXT content deduplication**; v2.2 adds **safe empty-folder-tree cleanup**, **batch archive extraction**, and persistent duplicate-result selection/cleanup actions; v2.3 adds an optional **maximum file-size limit for TXT duplicate scans**; v2.4 adds **linked path filtering for scan results**; v2.5 adds **archive extraction failure details and session-only XLSX export**. Optionally export a `.xlsx` inventory with **file name, extension, full path, and file size**.
 
 It is handy for archiving, asset inventory, or quickly capturing a directory structure — no command-line knowledge required.
 
@@ -157,10 +160,10 @@ It is handy for archiving, asset inventory, or quickly capturing a directory str
 - **Recursive scanning** with no depth limit; optional inclusion of hidden files and folders.
 - **Smart skipping**: inaccessible folders are skipped and reported; symbolic links / junctions / mount points are skipped.
 - **Empty-folder cleanup**: identifies folders whose entire subtree contains no files. Hidden and system files are always counted for safety. Supports tree selection, parent cascade, search, confirmation, and Recycle Bin deletion.
-- **Batch extraction**: ZIP / RAR / 7Z / TAR / GZ / TGZ, each archive extracted to a same-named folder beside it, with conflict policies, progress, cancellation, per-item errors, and path-traversal protection. Scan results are not auto-refreshed.
+- **Batch extraction**: ZIP / RAR / 7Z / TAR / GZ / TGZ, each archive extracted to a same-named folder beside it, with conflict policies, progress, cancellation, and path-traversal protection. Failure details accumulate for the current EXE session, remain available after closing/reopening the dialog, support path copy/open-location and XLSX export, and clear when the EXE exits. Scan results are not auto-refreshed.
 - **Virtual-scroll table**: smooth browsing of 100k+ files with constant DOM size.
 - **Fixed result workspace**: filters/actions, table header, and bottom statistics stay in place while only the file rows scroll.
-- **Search & filters**: name (enter/blur triggered), multi-select extensions, folder-path tree (check/uncheck with parent-child linkage and half-check states, options derived from the scan result), and size tiers (from <1KB to ≥1GB). Buttons echo the current selections.
+- **Search & filters**: name (enter/blur triggered), multi-select extensions, folder-path tree (check/uncheck with parent-child linkage and half-check states; path options follow name/format/size filters and show matching counts), and size tiers (from <1KB to ≥1GB). Buttons echo the current selections.
 - **Column sorting**: name / extension / full path / size, ascending or descending; default sorted by full path (same as Excel).
 - **Click a path** to reveal the file in Explorer (long paths fall back to opening the parent folder).
 - **Batch move**: pick a target folder → preview source→target → conflict policy (skip/overwrite/auto-rename, skip by default) → summary.
@@ -177,7 +180,7 @@ The interface is in Chinese; the window has four tabs. The scan and result tabs 
 
 ```
  ┌──────────────────────────────────────────────────────────────┐
- │  (Logo) 文件整理助手 v2.3.0 [扫描配置][扫描结果][TXT查重][查重结果] │
+ │  (Logo) 文件整理助手 v2.5.0 [扫描配置][扫描结果][TXT查重][查重结果] │
  ├──────────────────────────────────────────────────────────────┤
  │  扫描配置（标签 1）                                           │
  │  目标文件夹: [____________] [浏览文件夹]   ☐ 包含隐藏文件      │
@@ -234,12 +237,13 @@ dotnet run --project src/文件整理助手.csproj
 ```powershell
 dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true `
+  -p:EnableCompressionInSingleFile=true `
   -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:DebugType=embedded `
   -o ./publish
 ```
 
-The output is `publish/文件整理助手.exe` for v2.3.0, with the ZIP archive `publish/TooManyFileHelper-v2.3.0-win-x64.zip`. It runs on any Windows 10/11 x64 machine without installing a .NET runtime (WebView2 Runtime is built into Windows 11 and usually present on Windows 10). Release binaries are distributed via GitHub Releases and are not committed to the repository.
+The output is `publish/文件整理助手.exe` for v2.5.0, with the ZIP archive `publish/TooManyFileHelper-v2.5.0-win-x64.zip`. It runs on any Windows 10/11 x64 machine without installing a .NET runtime (WebView2 Runtime is built into Windows 11 and usually present on Windows 10). Release binaries are distributed via GitHub Releases and are not committed to the repository.
 
 ### Repository Layout
 
@@ -254,13 +258,15 @@ The output is `publish/文件整理助手.exe` for v2.3.0, with the ZIP archive 
 |   +-- FolderSafety.cs      # Empty-tree recheck and scope validation
 |   +-- FolderCleanupBridgeService.cs # Empty-folder deletion bridge
 |   +-- ArchiveExtractor.cs  # Batch extraction engine
-|   +-- ArchiveBridgeService.cs # Extraction progress/cancel bridge
+|   +-- ArchiveBridgeService.cs # Extraction messages, progress, cancel, and failure export bridge
+|   +-- ArchiveFailureExporter.cs # Session failure-list XLSX export
 |   +-- ArchiveModels.cs     # Extraction models
 |   +-- ExcelExporter.cs     # Optional xlsx export
 |   +-- FileEntry.cs         # Data model
 |   +-- DuplicateBridgeService.cs # TXT duplicate-finder protocol
 |   +-- DuplicateScanner.cs  # Size prefilter + SHA-256 groups
 |   +-- DuplicateModels.cs   # Duplicate result/progress models
+|   +-- DuplicateSkippedExporter.cs # Skipped-group XLSX export
 |   +-- FileContentHasher.cs # Streaming SHA-256
 |   +-- ui/index.html        # HTML UI (embedded resource)
 |   +-- Assets/              # Logo & icon assets

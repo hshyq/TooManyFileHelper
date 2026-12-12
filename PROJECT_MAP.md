@@ -1,6 +1,7 @@
 # 代码地图（PROJECT_MAP.md）
 
 > 本文档描述项目**当前**的目录结构与核心模块职责。代码结构或核心函数变化时必须同步更新本文档。
+> 文档定位：本文件负责代码导航；PRD/技术方案负责需求与实现，`doc/项目概述.md` 仅作一页纸导航。
 
 ---
 
@@ -20,6 +21,7 @@
 |   +-- FolderCleanupBridgeService.cs # 无文件文件夹删除消息桥接
 |   +-- ArchiveExtractor.cs           # ZIP/RAR/7Z/TAR/GZ/TGZ 批量解压引擎
 |   +-- ArchiveBridgeService.cs       # 解压消息、进度、取消桥接
+|   +-- ArchiveFailureExporter.cs     # 本次运行解压失败清单 XLSX 导出
 |   +-- ArchiveModels.cs              # 解压进度与结果模型
 |   +-- ExcelExporter.cs              # 使用 ClosedXML 生成 .xlsx（可选导出）
 |   +-- FileEntry.cs                  # 数据模型：FileEntry / FolderEntry / ScanResult / 进度
@@ -40,13 +42,13 @@
 |   +-- BridgeIntegrationSmoke/       # 主桥接扫描、文件夹删除和解压集成测试
 |
 +-- doc/                              # 项目文档（PRD、技术方案、项目概述）
-|   +-- PRD.md                        # 产品需求文档 v2.3.0
-|   +-- 技术方案文档.md                # 技术方案文档 v2.3.0
-|   +-- 项目概述.md                    # 项目速览
+|   +-- PRD.md                        # 产品需求文档 v2.5.0
+|   +-- 技术方案文档.md                # 技术方案文档 v2.5.0
+|   +-- 项目概述.md                    # 一页纸项目导航（定位/状态/边界/文档分工）
 |
 +-- history/                          # 历史版本源码存档（仅供追溯，不入库）
 |
-+-- publish/                          # v2.3.0 exe / zip 发布产物（不入库，经 GitHub Releases 分发）
++-- publish/                          # v2.5.0 exe / zip 发布产物（不入库，经 GitHub Releases 分发）
 |
 +-- AGENTS.md                         # AI 协作规范（最高优先级）
 +-- README.md                         # 人类说明书（中英双语）
@@ -85,7 +87,7 @@
 | 项目 | 说明 |
 |------|------|
 | 职责 | JS ↔ C# 消息协议：指令分发、参数校验、后端调度、事件回传 |
-| 协议 | browse.folder / scan.start / scan.progress / scan.done / export.start / export.overwrite / export.overwrite.answer / export.result / explorer.select / file.move / file.rename / file.delete / folder.delete / folder.delete.done / archive.extract / archive.progress / archive.cancel / archive.done / duplicate.* / operation.done / toast / error |
+| 协议 | browse.folder / scan.start / scan.progress / scan.done / export.start / export.overwrite / export.overwrite.answer / export.result / explorer.select / file.move / file.rename / file.delete / folder.delete / folder.delete.done / archive.extract / archive.progress / archive.cancel / archive.done / archive.failures.export / archive.failures.export.done / duplicate.* / operation.done / toast / error |
 | 序列化 | System.Text.Json，camelCase |
 | 行为 | 扫描结果缓存在 `_lastResult`，扫描根缓存在 `_scanRoot`；文件夹删除和解压委托独立桥接服务；导出前同名文件先请求前端确认 |
 
@@ -108,9 +110,9 @@
 
 | 项目 | 说明 |
 |------|------|
-| 职责 | 批量解压消息桥接 |
-| 要点 | 校验扫描范围、解析冲突策略、100ms 进度节流、取消；解压完成不回写扫描结果 |
-| 行为 | `StartAsync` / `Cancel` |
+| 职责 | 批量解压消息桥接与失败清单导出 |
+| 要点 | 校验扫描范围、解析冲突策略、100ms 进度节流、取消；解压完成不回写扫描结果；会话失败项按前端数据导出 XLSX |
+| 行为 | `StartAsync` / `Cancel` / `ExportFailuresAsync` |
 
 ### ArchiveExtractor.cs
 
@@ -193,15 +195,15 @@
 |------|------|
 | 职责 | WebView2 加载的 UI 页面：四个标签页（扫描配置 / 扫描结果 / TXT 查重 / 查重结果），原生 HTML/CSS/JS |
 | 通信 | 检测 `window.chrome.webview` 存在时走 postMessage 与 C# 通信；浏览器直开（无 WebView2）时为演示模式（随机演示数据 + 模拟交互） |
-| 组件 | 扫描虚拟表格；无文件文件夹树；批量解压；批量改名；TXT 查重；查重结果底部常驻勾选/清理栏 |
-| 要点 | 扫描结果页窗口内固定，仅数据列表滚动；查重底部操作栏同时提供“勾选当前页副本”和“清理选中项”；文件夹候选父子级联；混合勾选只解压压缩包 |
+| 组件 | 扫描虚拟表格；无文件文件夹树；批量解压及 EXE 会话级失败明细；批量改名；TXT 查重；查重结果底部常驻勾选/清理栏 |
+| 要点 | 扫描结果页窗口内固定，仅数据列表滚动；路径筛选随名称、格式、大小联动并同步匹配计数；解压失败记录跨弹窗保留到关闭 EXE；查重底部操作栏同时提供“勾选当前页副本”和“清理选中项”；文件夹候选父子级联；混合勾选只解压压缩包 |
 
 ### 文件整理助手.csproj
 
 | 项目 | 说明 |
 |------|------|
 | 配置 | `net8.0-windows` + `UseWindowsForms` + `ImplicitUsings` + `Nullable` + `ApplicationHighDpiMode=PerMonitorV2` + `LongPathAware` |
-| 版本 | `2.3.0` |
+| 版本 | `2.5.0` |
 | 依赖 | `ClosedXML` 0.104.2、`Microsoft.Web.WebView2` 1.0.2903.40（Evergreen）、`SharpCompress` 0.38.0 |
 | 资源 | `ui/index.html` 为嵌入式资源（资源名 `文件整理助手.ui.index.html`） |
 | 发布清理 | `RemoveUnneededWebView2Documentation` 在 Publish 后删除 `Microsoft.Web.WebView2.*.xml` |
@@ -221,6 +223,7 @@ BridgeService（指令分发 + 参数校验 + 调度）
    ├──► FileScanner ──► ScanResult { Files, EmptyFolders }（scan.done 全量回传）
    ├──► FolderCleanupBridgeService ──► FolderSafety / FileOperations（复核后回收站删除）
    ├──► ArchiveBridgeService ──► ArchiveExtractor（逐包解压、进度、取消）
+   │                              └──► ArchiveFailureExporter（会话失败清单 XLSX）
    ├──► DuplicateBridgeService
    │      ├──► DuplicateScanner ──► FileContentHasher
    │      └──► FileOperations（保留项校验后移入回收站）

@@ -64,3 +64,16 @@ public record ArchiveExtractResult(
     public IEnumerable<ArchiveExtractItem> Failed =>
         Items.Where(item => !item.Succeeded && !item.Skipped);
 }
+
+/// <summary>
+/// 本次 EXE 运行期间用于导出的解压失败项。
+/// </summary>
+/// <param name="ArchivePath">压缩包完整路径；整批异常时可为空。</param>
+/// <param name="DestinationFolder">目标文件夹。</param>
+/// <param name="Reason">失败原因。</param>
+/// <param name="BatchLabel">前端记录的批次标签。</param>
+public record ArchiveFailureExportItem(
+    string ArchivePath,
+    string? DestinationFolder,
+    string Reason,
+    string? BatchLabel);
