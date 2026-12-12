@@ -97,6 +97,8 @@ dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contai
 
 产物为 `publish/文件整理助手.exe`，版本 v2.5.0；ZIP 文件为 `publish/TooManyFileHelper-v2.5.0-win-x64.zip`。可在任意 Windows 10/11 x64 机器上双击运行，无需预装运行时（WebView2 运行时 Win11 自带、Win10 基本随 Edge 安装）。发布产物通过 GitHub Releases 分发，不提交到仓库。
 
+GitHub Release：https://github.com/hshyq/TooManyFileHelper/releases/tag/v2.5.0
+
 ### 项目结构
 
 ```
@@ -244,6 +246,8 @@ dotnet publish src/文件整理助手.csproj -c Release -r win-x64 --self-contai
 ```
 
 The output is `publish/文件整理助手.exe` for v2.5.0, with the ZIP archive `publish/TooManyFileHelper-v2.5.0-win-x64.zip`. It runs on any Windows 10/11 x64 machine without installing a .NET runtime (WebView2 Runtime is built into Windows 11 and usually present on Windows 10). Release binaries are distributed via GitHub Releases and are not committed to the repository.
+
+GitHub Release: https://github.com/hshyq/TooManyFileHelper/releases/tag/v2.5.0
 
 ### Repository Layout
 

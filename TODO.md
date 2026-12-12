@@ -226,7 +226,9 @@
 - [x] 测试版隐藏启动冒烟通过，未覆盖 `publish/`
 - [x] 用户确认测试版，打包至 `publish/文件整理助手.exe` 与 `publish/TooManyFileHelper-v2.5.0-win-x64.zip`
 - [x] 发布 EXE 与测试源哈希一致；ZIP 根目录仅含单文件；publish 启动冒烟通过
-- [ ] 如确认正式发布，再创建 v2.5.0 Git 标签并上传 GitHub Release
+- [x] 创建并推送 v2.5.0 Git 标签
+- [x] 发布 GitHub Release 并上传 `TooManyFileHelper-v2.5.0-win-x64.zip`：https://github.com/hshyq/TooManyFileHelper/releases/tag/v2.5.0
+- [x] 线上核验：Release 公开、ZIP 状态 uploaded、下载链接返回 200
 
 ## 15. 文档一致性与冗余整理（2026-12-12）
 
